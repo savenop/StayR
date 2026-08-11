@@ -1,0 +1,3224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DevNotion">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>DevNotion — Developer Learning Roadmap & Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Lenis smooth scroll specific configurations */
+    html.lenis, html.lenis body {
+      height: auto;
+    }
+    .lenis-smooth {
+      scroll-behavior: auto !important;
+    }
+    .lenis-smooth [data-lenis-prevent] {
+      overscroll-behavior: contain;
+    }
+    .lenis-stopped {
+      overflow: hidden;
+    }
+    .lenis-scrolling iframe {
+      pointer-events: none;
+    }
+
+    * { font-family: 'Nunito', sans-serif; }
+    body {
+      background: #000;
+      color: #fff;
+      overflow-x: hidden;
+    }
+    /* Custom premium dark scrollbars for the whole site */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #27272a #090909;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090909;
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+    .dashboard-card {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.02);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      text-decoration: none !important;
+    }
+    .dashboard-card:hover {
+      border-color: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.04);
+      text-decoration: none !important;
+    }
+    .card {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .progress-circle {
+      transition: stroke-dashoffset 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal.active {
+      display: flex;
+    }
+    .modal-card {
+      width: min(600px, 90vw);
+      background: #090909;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 20px;
+      border-radius: 24px;
+    }
+    @media (min-width: 640px) {
+      .modal-card {
+        padding: 32px;
+      }
+    }
+
+    /* Roadmap Detail View specific styles */
+    .topic {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+      cursor: pointer;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #444;
+    }
+    .target-today .dot {
+      background: #f87171 !important;
+      box-shadow: 0 0 12px rgba(248, 113, 113, 0.8) !important;
+      animation: pulse-red-dot 2s infinite ease-in-out;
+    }
+    @keyframes pulse-red-dot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.85; }
+    }
+    .active-unit {
+      border-color: rgba(34, 197, 94, 0.7) !important;
+      box-shadow: 0 0 25px -5px rgba(34, 197, 94, 0.25), 0 0 10px -2px rgba(34, 197, 94, 0.15) !important;
+    }
+    .done {
+      color: #22c55e !important;
+    }
+    .done .dot {
+      background: #22c55e !important;
+      box-shadow: 0 0 10px #22c55e !important;
+      animation: none !important;
+    }
+    .note-btn {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .expand-drawer {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+    }
+    .expand-drawer.active {
+      max-height: 1600px;
+      opacity: 1;
+    }
+    .rotate-icon {
+      transition: transform 0.3s ease;
+    }
+    .rotate-180 {
+      transform: rotate(180deg);
+    }
+    .notes-modal-card {
+      width: min(700px, 90vw);
+      background: #090909;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 16px;
+      border-radius: 24px;
+    }
+    @media (min-width: 640px) {
+      .notes-modal-card {
+        padding: 24px;
+      }
+    }
+    .notes-textarea {
+      width: 100%;
+      height: 300px;
+      background: #000;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 12px;
+      border-radius: 12px;
+      color: white;
+    }
+
+    /* Toast Notification Styles */
+    .notification-card {
+      background: rgba(12, 12, 14, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 14px 16px;
+      border-radius: 20px;
+      box-shadow: 0 20px 30px -5px rgba(0, 0, 0, 0.7), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+      position: relative;
+      overflow: hidden;
+      transform: translateY(-20px) scale(0.96);
+      opacity: 0;
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+    }
+    @media (min-width: 640px) {
+      .notification-card {
+        transform: translateX(120%);
+      }
+    }
+    .notification-card.show {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    @media (min-width: 640px) {
+      .notification-card.show {
+        transform: translateX(0);
+      }
+    }
+    .notification-card.hide {
+      transform: translateY(-20px) scale(0.96);
+      opacity: 0;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+    }
+    @media (min-width: 640px) {
+      .notification-card.hide {
+        transform: translateX(120%);
+      }
+    }
+    .toast-timer-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #10a37f, #cc785c, #4b96ff);
+      width: 100%;
+      transform-origin: left;
+      animation: shrink-timer 5s linear forwards;
+    }
+    @keyframes shrink-timer {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+
+    /* Prompt Editor Modal Styles */
+    .prompt-editor-card {
+      width: min(800px, 92vw);
+      background: #090909;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 18px;
+      border-radius: 24px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    }
+    @media (min-width: 640px) {
+      .prompt-editor-card {
+        padding: 28px;
+      }
+    }
+    .prompt-editor-textarea {
+      width: 100%;
+      height: 380px;
+      min-height: 200px;
+      max-height: 50vh;
+      background: #000;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 14px;
+      border-radius: 16px;
+      color: #fff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      resize: vertical;
+    }
+    .prompt-editor-textarea:focus {
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Settings Modal Styles */
+    .settings-modal-card {
+      width: min(500px, 92vw);
+      background: #090909;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 20px;
+      border-radius: 24px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    }
+    @media (min-width: 640px) {
+      .settings-modal-card {
+        padding: 32px;
+      }
+    }
+  </style>
+</head>
+<body class="relative min-h-screen">
+  
+  <!-- Notification Toast Container -->
+  <div id="notification-container" class="fixed top-4 right-4 sm:top-6 sm:right-6 z-50 flex flex-col gap-3 pointer-events-none w-[calc(100vw-32px)] sm:w-[380px]"></div>
+  
+  <!-- Main Dashboard View -->
+  <div id="dashboard-view" class="relative z-10 max-w-7xl mx-auto px-4 py-8 sm:px-6 sm:py-16">
+    <!-- Header -->
+    <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 sm:mb-16">
+      <div>
+        <p class="text-[11px] sm:text-xs font-semibold tracking-widest text-zinc-500 uppercase">Growth Platform</p>
+        <h1 id="main-title" class="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight mt-1.5 sm:mt-2 flex items-center gap-3">
+          <img src="logo.png" alt="DevNotion Logo" class="h-9 sm:h-14 w-auto object-contain rounded-xl shadow-lg border border-zinc-800/60 p-1 bg-zinc-950 shrink-0" />
+          <span>Syllabus Hub</span>
+        </h1>
+        <p class="text-zinc-400 mt-3 sm:mt-4 text-xs sm:text-base md:text-lg max-w-2xl leading-relaxed">
+          Explore structured learning roadmaps, track unit completions, and manage study notes in one centralized cockpit.
+        </p>
+        <div class="mt-5 sm:mt-6 flex flex-wrap gap-2.5 sm:gap-3">
+          <button id="open-add-roadmap-btn" class="inline-flex items-center gap-2 py-2 px-4 sm:py-2.5 sm:px-5 border border-zinc-800 rounded-2xl font-bold text-xs bg-zinc-950 text-zinc-400 hover:text-white hover:border-zinc-700 hover:bg-zinc-900/40 transition-all duration-300 shadow-md group">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 transition-transform duration-300 group-hover:scale-110">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Add Roadmap
+          </button>
+          <button id="open-settings-btn" class="inline-flex items-center gap-2 py-2 px-4 sm:py-2.5 sm:px-4 border border-zinc-800 rounded-2xl font-bold text-xs bg-zinc-950 text-zinc-400 hover:text-white hover:border-zinc-700 hover:bg-zinc-900/40 transition-all duration-300 shadow-md group">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 transition-transform duration-300 group-hover:rotate-45">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.43l-1.003.828c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.43l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+            </svg>
+            Settings
+          </button>
+        </div>
+      </div>
+
+      <!-- General Progress Stats Widget -->
+      <div id="global-stats-card" class="dashboard-card rounded-3xl p-5 sm:p-6 flex items-center gap-4 sm:gap-6 min-w-0 sm:min-w-[300px]">
+        <div class="relative w-16 h-16 sm:w-20 sm:h-20 shrink-0">
+          <svg class="w-full h-full transform -rotate-90" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="34" stroke="#222" stroke-width="6" fill="transparent" />
+            <circle id="global-progress-circle" cx="40" cy="40" r="34" stroke="#fff" stroke-width="6" class="progress-circle" fill="transparent" stroke-dasharray="213.6" stroke-dashoffset="213.6" />
+          </svg>
+          <div class="absolute inset-0 flex items-center justify-center font-bold text-base sm:text-lg text-white" id="global-pct">0%</div>
+        </div>
+        <div>
+          <div class="text-[10px] sm:text-xs uppercase tracking-wider text-zinc-500 font-medium">Total Completion</div>
+          <div class="text-xl sm:text-2xl font-bold mt-0.5 sm:mt-1 text-white" id="global-fraction">0 / 0</div>
+          <div class="text-[11px] sm:text-xs text-zinc-400 mt-0.5">topics completed</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Roadmap Grid -->
+    <main class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8" id="roadmap-grid">
+      <!-- Cards will be injected here dynamically -->
+    </main>
+  </div>
+
+  <!-- Detailed Roadmap View -->
+  <div id="roadmap-detail-view" class="relative z-10 max-w-7xl mx-auto px-4 py-8 sm:px-6 sm:py-16 hidden">
+    <!-- Back to dashboard link -->
+    <a href="#" class="inline-flex items-center gap-2 text-zinc-400 hover:text-white transition-colors mb-6 sm:mb-8 text-xs sm:text-sm font-semibold group">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+      </svg>
+      Back to Dashboard
+    </a>
+
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 mb-4 mt-2">
+      <h1 id="roadmap-title" class="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight break-words"></h1>
+      <div class="grid grid-cols-2 sm:flex sm:flex-row gap-2.5 sm:gap-3 w-full md:w-auto">
+        <button id="customize-prompt-btn" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 sm:py-3 px-3 sm:px-5 border border-zinc-800 rounded-2xl font-bold text-xs sm:text-sm bg-zinc-950 text-zinc-300 hover:text-white hover:border-zinc-700 hover:bg-zinc-900/40 transition-all duration-300 shadow-lg group whitespace-nowrap">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 transition-transform duration-300 group-hover:rotate-45 shrink-0">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.43l-1.003.828c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.43l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+          </svg>
+          <span class="truncate">Customize Tutor</span>
+        </button>
+        <button id="open-daily-target-btn" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 sm:py-3 px-3 sm:px-5 border border-zinc-800 rounded-2xl font-bold text-xs sm:text-sm bg-zinc-950 text-zinc-300 hover:text-white hover:border-zinc-700 hover:bg-zinc-900/40 transition-all duration-300 shadow-lg group whitespace-nowrap">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-emerald-400 transition-transform duration-300 group-hover:scale-110 shrink-0">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none" />
+            <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2" fill="none" />
+            <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+          </svg>
+          <span class="truncate">Daily Target</span>
+        </button>
+      </div>
+    </div>
+    <p id="roadmap-subtitle" class="text-zinc-400 mt-2 sm:mt-4 text-xs sm:text-sm font-semibold leading-relaxed"></p>
+
+    <!-- Overall Progress Section -->
+    <div class="mt-6 sm:mt-8">
+      <div class="flex justify-between items-center text-xs sm:text-sm font-medium">
+        <div class="flex items-center gap-2 text-zinc-400">
+          <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+          <span>Progress</span>
+        </div>
+        <span id="roadmap-progressText" class="font-bold text-white font-mono">0%</span>
+      </div>
+      <div class="h-2 bg-zinc-900 rounded-full mt-2 overflow-hidden">
+        <div id="roadmap-progressBar" class="h-2 bg-white rounded-full transition-all duration-500" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Today's Goal Tracker Widget (Horizontal Layout: Left Text, Right Half-Speedometer Gauge) -->
+    <div id="today-goal-widget" class="mt-4 sm:mt-5 pt-4 border-t border-zinc-900/80 flex items-center justify-between transition-all hidden">
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" stroke-width="2"/>
+          <circle cx="12" cy="12" r="4" stroke-width="2"/>
+          <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+        </svg>
+        <span class="text-white font-bold text-xs sm:text-sm">Today's Goal</span>
+      </div>
+
+      <!-- Half-Speedometer Gauge SVG Container (Compact, Right-Aligned) -->
+      <div class="relative w-32 h-16 flex flex-col items-center justify-end select-none shrink-0">
+        <svg class="w-full h-full" viewBox="0 0 120 70">
+          <!-- Background track arc -->
+          <path d="M 10 60 A 50 50 0 0 1 110 60" fill="none" stroke="#27272a" stroke-width="8" stroke-linecap="round" />
+          <!-- Speedometer progress arc -->
+          <path id="today-goal-gauge-arc" d="M 10 60 A 50 50 0 0 1 110 60" fill="none" stroke="#10b981" stroke-width="8" stroke-linecap="round" stroke-dasharray="157.08" stroke-dashoffset="157.08" class="transition-all duration-700 ease-out" />
+        </svg>
+
+        <!-- Center speedometer text -->
+        <div class="absolute bottom-0 flex flex-col items-center justify-center text-center">
+          <span id="today-goal-gauge-val" class="text-base sm:text-lg font-extrabold text-white font-mono leading-none">5</span>
+          <span id="today-goal-gauge-sub" class="text-[9px] text-zinc-400 font-medium tracking-wide">remaining</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="roadmap-app" class="space-y-4 sm:space-y-6 mt-8 sm:mt-10"></div>
+  </div>
+
+  <!-- Interactive Roadmap Guide View -->
+  <div id="guide-view" class="relative z-10 max-w-4xl mx-auto px-6 py-16 hidden">
+    <!-- Back button -->
+    <a id="guide-back-btn" href="#" class="inline-flex items-center gap-2 text-zinc-400 hover:text-white transition-colors mb-8 text-sm font-semibold group">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+      </svg>
+      Back to Dashboard
+    </a>
+
+    <!-- Header -->
+    <div class="mb-12">
+      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight">Roadmap Usage Guide</h1>
+      <p class="text-zinc-400 mt-4 text-base sm:text-lg">
+        Learn how to unlock the full potential of your interactive syllabus and AI tutor.
+      </p>
+    </div>
+
+    <!-- Career Callout Banner (35 LPA+) -->
+    <div class="relative overflow-hidden rounded-3xl border border-zinc-800 bg-gradient-to-r from-zinc-950 via-zinc-900 to-zinc-950 p-8 mb-12 flex flex-col md:flex-row items-center gap-8 shadow-2xl">
+      <!-- Background glowing orb -->
+      <div class="absolute -right-16 -top-16 w-40 h-40 bg-zinc-800 rounded-full blur-3xl opacity-20"></div>
+      
+      <div class="flex-1">
+        <span class="text-xs uppercase tracking-widest text-[#10a37f] font-bold">Premium Curriculum</span>
+        <h2 class="text-2xl font-bold text-white mt-1">High-Tier Career Readiness</h2>
+        <p class="text-zinc-400 text-sm mt-2 leading-relaxed">
+          This syllabus is meticulously detailed and engineered from first principles to make you fully ready for a top-tier role in the tech ecosystem.
+        </p>
+      </div>
+      <div class="flex-shrink-0 text-center md:text-right border-t md:border-t-0 md:border-l border-zinc-800 pt-6 md:pt-0 md:pl-8">
+        <div class="text-zinc-500 text-xs font-semibold uppercase tracking-wider">Salary Benchmark</div>
+        <div class="text-5xl md:text-6xl font-extrabold text-white mt-1 tracking-tight">23<span class="text-[#10a37f]">+</span> <span class="text-xl font-bold text-zinc-400">LPA</span></div>
+        <div class="text-zinc-400 text-xs mt-1">AI Sector Standard</div>
+      </div>
+    </div>
+
+    <!-- Steps -->
+    <div class="space-y-12">
+      
+      <!-- Step 1 -->
+      <div class="relative pl-8 border-l-2 border-zinc-850 pb-4">
+        <!-- Step number bullet -->
+        <div class="absolute -left-[13px] top-0 w-6 h-6 rounded-full bg-zinc-900 border-2 border-zinc-700 flex items-center justify-center text-xs font-bold text-white">1</div>
+        <h3 class="text-xl font-bold text-white">Initialize the AI Tutor Chat</h3>
+        <p class="text-zinc-400 text-sm mt-2 leading-relaxed">
+          For the first topic in any unit, click the <strong class="text-[#10a37f]">ChatGPT button</strong> on the right. This will launch a new chat in ChatGPT pre-loaded with a highly calibrated, custom instructor prompt.
+        </p>
+        
+        <!-- Interactive Mockup showing chatgpt button click -->
+        <div class="mt-4 p-4 rounded-2xl border border-zinc-900 bg-zinc-950/40 max-w-md relative group/guide">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="w-2.5 h-2.5 rounded-full bg-zinc-700"></span>
+              <span class="text-xs text-zinc-400">How to think about AI as a tool vs collaborator</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="p-1.5 rounded-lg border border-zinc-850 text-zinc-600 text-xs bg-zinc-900/10">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="w-3.5 h-3.5" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/></svg>
+              </div>
+              <div class="relative">
+                <div class="p-1.5 rounded-lg border border-[#10a37f]/50 text-[#10a37f] text-xs bg-[#10a37f]/10 animate-pulse">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 24 24" class="w-3.5 h-3.5"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>
+                </div>
+                <!-- Floating Label -->
+                <div class="absolute top-full right-0 mt-2.5 flex flex-col items-end whitespace-nowrap z-25">
+                  <!-- Upward pointer triangle -->
+                  <div class="w-2 h-2 bg-[#10a37f] rotate-45 -mb-1 mr-[9px] z-30"></div>
+                  <div class="bg-[#10a37f] text-zinc-950 text-[11px] font-extrabold px-2.5 py-1 rounded shadow-lg flex items-center gap-1.5 z-20">
+                    <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                    1. Launch Tutor
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="relative pl-8 border-l-2 border-zinc-850 pb-4">
+        <div class="absolute -left-[13px] top-0 w-6 h-6 rounded-full bg-zinc-900 border-2 border-zinc-700 flex items-center justify-center text-xs font-bold text-white">2</div>
+        <h3 class="text-xl font-bold text-white">Interactively Learn with the MIT Tutor</h3>
+        <p class="text-zinc-400 text-sm mt-2 leading-relaxed">
+          The tutor prompt configures ChatGPT to act as a **rigorous MIT computer science professor**. 
+          It will teach you the concept thoroughly from first principles, assign you interview questions, wait for your response, and then provide expert code and concept feedback.
+        </p>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="relative pl-8 border-l-2 border-zinc-850 pb-4">
+        <div class="absolute -left-[13px] top-0 w-6 h-6 rounded-full bg-zinc-900 border-2 border-zinc-700 flex items-center justify-center text-xs font-bold text-white">3</div>
+        <h3 class="text-xl font-bold text-white">Learn Subsequent Topics in the Same Chat</h3>
+        <p class="text-zinc-400 text-sm mt-2 leading-relaxed">
+          To maintain the tutor's memory and chat context, **do not launch a new chat** for every topic. 
+          Instead, click the <strong class="text-white">Copy Button</strong> next to the next topic to copy its prompt, then manually paste it into your existing ChatGPT conversation.
+        </p>
+        
+        <!-- Interactive Mockup showing copy button click -->
+        <div class="mt-4 p-4 rounded-2xl border border-zinc-900 bg-zinc-950/40 max-w-md relative group/guide">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="w-2.5 h-2.5 rounded-full bg-zinc-700"></span>
+              <span class="text-xs text-zinc-400">Zero-shot prompting and few-shot prompting</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="relative">
+                <div class="p-1.5 rounded-lg border border-white/40 text-white text-xs bg-white/10 animate-pulse">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="w-3.5 h-3.5" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/></svg>
+                </div>
+                <!-- Floating Label -->
+                <div class="absolute top-full left-1/2 -translate-x-1/2 mt-2.5 flex flex-col items-center whitespace-nowrap z-25">
+                  <!-- Upward pointer triangle -->
+                  <div class="w-2 h-2 bg-white rotate-45 -mb-1 z-30"></div>
+                  <div class="bg-white text-zinc-950 text-[11px] font-extrabold px-2.5 py-1 rounded shadow-lg flex items-center gap-1.5 z-20">
+                    <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                    2. Copy Prompt
+                  </div>
+                </div>
+              </div>
+              <div class="p-1.5 rounded-lg border border-zinc-850 text-zinc-600 text-xs bg-zinc-900/10">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 24 24" class="w-3.5 h-3.5"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="relative pl-8">
+        <div class="absolute -left-[13px] top-0 w-6 h-6 rounded-full bg-zinc-900 border-2 border-zinc-700 flex items-center justify-center text-xs font-bold text-white">4</div>
+        <h3 class="text-xl font-bold text-white">Mark Complete and Track Progress</h3>
+        <p class="text-zinc-400 text-sm mt-2 leading-relaxed">
+          Once you complete and understand a topic, tap its row to toggle it to <strong class="text-[#22c55e]">Done</strong>. The system will automatically save your state, updating both the roadmap's progress bar and the global completion cockpit.
+        </p>
+
+        <!-- Interactive Mockup for Step 4 showing topics checklist -->
+        <div class="mt-4 p-4 rounded-2xl border border-zinc-900 bg-zinc-950/40 max-w-md space-y-2">
+          <!-- Topic 1: Done -->
+          <div class="topic flex items-center justify-between py-1.5 done">
+            <div class="flex items-center gap-3">
+              <span class="dot flex-shrink-0"></span>
+              <span class="text-xs font-semibold">How to think about AI as a tool vs collaborator</span>
+            </div>
+            <span class="text-[10px] uppercase tracking-wider text-[#22c55e] font-bold bg-[#22c55e]/10 px-2 py-0.5 rounded-full">Done</span>
+          </div>
+          <!-- Topic 2: Done -->
+          <div class="topic flex items-center justify-between py-1.5 done">
+            <div class="flex items-center gap-3">
+              <span class="dot flex-shrink-0"></span>
+              <span class="text-xs font-semibold">Understanding AI context windows</span>
+            </div>
+            <span class="text-[10px] uppercase tracking-wider text-[#22c55e] font-bold bg-[#22c55e]/10 px-2 py-0.5 rounded-full">Done</span>
+          </div>
+          <!-- Topic 3: Unchecked -->
+          <div class="topic flex items-center justify-between py-1.5 opacity-60">
+            <div class="flex items-center gap-3">
+              <span class="dot flex-shrink-0"></span>
+              <span class="text-xs text-zinc-400">Zero-shot prompting and few-shot prompting</span>
+            </div>
+            <span class="text-[10px] uppercase tracking-wider text-zinc-600 bg-zinc-900 px-2 py-0.5 rounded-full">To Do</span>
+          </div>
+          <!-- Topic 4: Unchecked -->
+          <div class="topic flex items-center justify-between py-1.5 opacity-60">
+            <div class="flex items-center gap-3">
+              <span class="dot flex-shrink-0"></span>
+              <span class="text-xs text-zinc-400">Chain-of-thought prompting logic</span>
+            </div>
+            <span class="text-[10px] uppercase tracking-wider text-zinc-600 bg-zinc-900 px-2 py-0.5 rounded-full">To Do</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Notes Modal -->
+  <div id="notes-modal" class="modal">
+    <div class="notes-modal-card mx-auto" data-lenis-prevent>
+      <div class="flex justify-between mb-4">
+        <h3 id="notes-modalTitle" class="font-bold text-xl text-white">Notes</h3>
+        <button id="close-notes-btn" class="text-zinc-400 hover:text-white text-xl">&times;</button>
+      </div>
+      <textarea id="notes-noteArea" class="notes-textarea"></textarea>
+    </div>
+  </div>
+
+  <!-- Prompt Editor Modal -->
+  <div id="prompt-editor-modal" class="modal">
+    <div class="prompt-editor-card mx-auto" data-lenis-prevent>
+      <div class="flex justify-between items-start mb-3">
+        <div>
+          <h3 class="font-bold text-xl text-white">Customize AI Tutor Prompt</h3>
+          <p id="prompt-editor-subtitle" class="text-xs text-zinc-500 mt-1"></p>
+        </div>
+        <button id="close-prompt-editor-btn" class="text-zinc-400 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+      
+      <div class="bg-zinc-950 border border-zinc-900 rounded-xl p-3 mb-4 text-xs text-zinc-405 leading-relaxed">
+        <strong class="text-white">Available Placeholders:</strong>
+        <div class="flex flex-wrap gap-2 mt-2">
+          <code class="bg-zinc-900 text-zinc-300 px-1.5 py-0.5 rounded font-mono border border-zinc-800 text-[10px]">{{UNIT_NAME}}</code>
+          <code class="bg-zinc-900 text-zinc-300 px-1.5 py-0.5 rounded font-mono border border-zinc-800 text-[10px]">{{UNIT_TOPICS}}</code>
+          <code class="bg-zinc-900 text-zinc-300 px-1.5 py-0.5 rounded font-mono border border-zinc-800 text-[10px]">{{TOPIC}}</code>
+        </div>
+        <p class="mt-2 text-[11px] text-zinc-450">These tags will dynamically inject the relevant unit name, topic list, and active topic.</p>
+      </div>
+
+      <textarea id="prompt-editor-textarea" class="prompt-editor-textarea mb-4" placeholder="Enter prompt template..."></textarea>
+      
+      <div class="flex flex-wrap gap-3 justify-between items-center mt-auto">
+        <button id="reset-prompt-btn" class="px-4 py-2.5 text-xs font-bold border border-red-900/30 text-red-400 hover:text-red-300 hover:bg-red-950/20 rounded-xl transition-all">Reset to Default</button>
+        <div class="flex gap-3">
+          <button id="cancel-prompt-btn" class="px-5 py-2.5 text-xs font-semibold border border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-900/50 rounded-xl transition-all">Cancel</button>
+          <button id="save-prompt-btn" class="px-5 py-2.5 text-xs font-bold bg-white text-zinc-950 hover:bg-zinc-200 rounded-xl transition-all shadow-md">Save Template</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Target Modal -->
+  <div id="daily-target-modal" class="modal backdrop-blur-md px-3 py-4 sm:p-6">
+    <div class="modal-card mx-auto relative bg-zinc-950 border border-zinc-800 p-5 sm:p-6 rounded-3xl shadow-2xl max-w-md w-full overflow-hidden" data-lenis-prevent>
+      <!-- Close button cross -->
+      <button id="close-target-modal-btn" class="absolute top-5 right-5 text-zinc-500 hover:text-white transition-colors p-1.5 hover:bg-zinc-900 rounded-xl">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="flex items-center gap-2 mb-1">
+        <span class="text-[10px] font-bold tracking-widest text-red-400 uppercase bg-red-500/10 px-2.5 py-0.5 rounded-full border border-red-500/20 flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
+          Daily Target
+        </span>
+      </div>
+      <h3 class="font-extrabold text-2xl text-white mb-4">Roadmap Schedule</h3>
+
+      <div class="space-y-4">
+        <!-- Start Date Button / Trigger -->
+        <div>
+          <label class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block mb-1.5">Start Date</label>
+          <div class="flex gap-2">
+            <button id="target-start-date-trigger" type="button" class="flex-1 flex items-center justify-between bg-zinc-900/90 border border-zinc-800 hover:border-zinc-700 text-white text-xs px-3.5 py-2.5 rounded-xl transition-all font-mono">
+              <span id="start-date-display-str">Aug 11, 2026</span>
+              <svg class="w-4 h-4 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </button>
+            <button id="set-start-today-btn" type="button" class="px-3.5 py-2.5 text-xs font-semibold bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white rounded-xl transition-all shrink-0">Today</button>
+          </div>
+        </div>
+
+        <!-- Mode Toggle Segmented Control: [ Specific Date ] | [ Timeframe (Days) ] -->
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">End Goal Mode</label>
+          </div>
+          <div class="grid grid-cols-2 p-1 bg-zinc-900 border border-zinc-850 rounded-xl gap-1 text-xs font-semibold">
+            <button id="mode-timeframe-btn" type="button" class="py-2 text-center rounded-lg transition-all bg-zinc-800 text-white shadow-sm">Timeframe (Days)</button>
+            <button id="mode-enddate-btn" type="button" class="py-2 text-center rounded-lg transition-all text-zinc-400 hover:text-white">Specific Date</button>
+          </div>
+        </div>
+
+        <!-- Mode Content A: Timeframe Days -->
+        <div id="target-timeframe-panel" class="space-y-3">
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" onclick="selectDurationPreset(7)" class="preset-btn py-2 text-xs font-semibold border border-zinc-800 rounded-xl bg-zinc-900/60 text-zinc-400 hover:text-white hover:border-zinc-700 transition-all">7 Days</button>
+            <button type="button" onclick="selectDurationPreset(14)" class="preset-btn py-2 text-xs font-semibold border border-zinc-800 rounded-xl bg-zinc-900/60 text-zinc-400 hover:text-white hover:border-zinc-700 transition-all">14 Days</button>
+            <button type="button" onclick="selectDurationPreset(30)" class="preset-btn py-2 text-xs font-semibold border border-zinc-800 rounded-xl bg-zinc-900/60 text-zinc-400 hover:text-white hover:border-zinc-700 transition-all">30 Days</button>
+            <button type="button" onclick="selectDurationPreset(60)" class="preset-btn py-2 text-xs font-semibold border border-zinc-800 rounded-xl bg-zinc-900/60 text-zinc-400 hover:text-white hover:border-zinc-700 transition-all">60 Days</button>
+          </div>
+          <div>
+            <input type="number" id="target-days-input" min="1" max="365" value="30" placeholder="Number of days" class="w-full bg-zinc-900/90 border border-zinc-800 text-zinc-200 text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-zinc-600 transition-all font-mono">
+          </div>
+        </div>
+
+        <!-- Mode Content B: Specific Date -->
+        <div id="target-enddate-panel" class="hidden space-y-2">
+          <button id="target-end-date-trigger" type="button" class="w-full flex items-center justify-between bg-zinc-900/90 border border-zinc-800 hover:border-zinc-700 text-white text-xs px-3.5 py-2.5 rounded-xl transition-all font-mono">
+            <span id="end-date-display-str">Sep 10, 2026</span>
+            <svg class="w-4 h-4 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </button>
+        </div>
+
+        <!-- Single Calculated Rate Box (No Subtext, Pure Clean Metric) -->
+        <div class="p-3.5 rounded-2xl bg-zinc-900/50 border border-zinc-800/60 flex items-center justify-between">
+          <span class="text-xs font-bold text-zinc-300">Calculated Pace</span>
+          <span id="target-rate-badge" class="text-sm font-extrabold text-red-400 font-mono">5 topics / day</span>
+        </div>
+
+        <!-- Action Footer (Single Line, No Wrap, Mobile Optimized) -->
+        <div class="flex items-center gap-2 pt-2">
+          <button id="clear-target-btn" type="button" class="px-3.5 py-2.5 text-xs font-semibold text-red-400 hover:bg-red-950/20 rounded-xl transition-all shrink-0 whitespace-nowrap">Clear</button>
+          <button id="cancel-target-btn" type="button" class="px-3.5 py-2.5 text-xs font-semibold text-zinc-400 hover:text-white rounded-xl transition-all shrink-0 whitespace-nowrap">Cancel</button>
+          <button id="save-target-btn" type="button" class="flex-1 py-2.5 px-4 text-xs font-bold bg-white text-zinc-950 hover:bg-zinc-200 rounded-xl transition-all shadow-md shrink-0 whitespace-nowrap text-center">Apply Target</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Dark Calendar Modal Popover -->
+  <div id="custom-calendar-popover" class="modal backdrop-blur-md px-3 py-4 sm:p-6 z-[100]">
+    <div class="modal-card mx-auto relative bg-zinc-950 border border-zinc-800 p-5 rounded-3xl shadow-2xl max-w-xs w-full select-none">
+      <!-- Calendar Header: Month + Navigation -->
+      <div class="flex items-center justify-between mb-4">
+        <button id="cal-prev-month-btn" type="button" class="p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-900 rounded-xl transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <span id="cal-month-year-label" class="text-sm font-bold text-white font-mono">August 2026</span>
+        <button id="cal-next-month-btn" type="button" class="p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-900 rounded-xl transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <!-- Days of Week Header -->
+      <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-zinc-500 uppercase mb-2">
+        <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+      </div>
+
+      <!-- Days Grid (Rendered dynamically in JS) -->
+      <div id="cal-days-grid" class="grid grid-cols-7 gap-1 text-xs"></div>
+
+      <div class="flex items-center justify-between mt-4 pt-3 border-t border-zinc-900 text-xs">
+        <button id="cal-select-today-btn" type="button" class="text-emerald-400 hover:underline font-semibold text-[11px]">Select Today</button>
+        <button id="cal-close-btn" type="button" class="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-white rounded-lg text-xs font-bold">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Database Modal -->
+  <div id="settings-modal" class="modal backdrop-blur-md px-3 py-4 sm:p-6">
+    <div class="settings-modal-card mx-auto relative bg-zinc-950 border border-zinc-800/80 p-4 sm:p-6 rounded-2xl sm:rounded-3xl shadow-2xl max-w-lg w-full max-h-[88vh] overflow-y-auto" data-lenis-prevent>
+      <!-- Close button cross -->
+      <button id="close-settings-modal-btn" class="absolute top-4 right-4 text-zinc-500 hover:text-white transition-colors p-1.5 hover:bg-zinc-900 rounded-xl">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="flex items-center gap-2 mb-1">
+        <span class="text-[10px] font-bold tracking-widest text-emerald-400 uppercase bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">Control Center</span>
+      </div>
+      <h3 class="font-bold text-xl sm:text-2xl text-white mb-0.5">Settings</h3>
+      <p class="text-zinc-400 text-xs mb-4">Manage active roadmaps and cloud database sync.</p>
+
+      <div class="space-y-4">
+        <!-- Manage Roadmap Visibility Section -->
+        <div class="p-3.5 sm:p-4 rounded-2xl border border-zinc-850 bg-zinc-900/40 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              Roadmap Controls
+            </h4>
+            <span class="text-[10px] text-zinc-500">Toggle or Delete</span>
+          </div>
+          <div id="roadmap-visibility-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Firebase Database Import Section -->
+        <div class="p-3.5 sm:p-4 rounded-2xl border border-zinc-850 bg-zinc-900/40 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs sm:text-sm font-bold text-emerald-400 flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2 1.5 3 3.5 3h9c2 0 3.5-1 3.5-3V7M4 7c0-2 1.5-3 3.5-3h9c2 0 3.5 1 3.5 3M4 7h16M4 12h16"/></svg>
+              Cloud Database Sync
+            </h4>
+          </div>
+          
+          <div class="space-y-2">
+            <div>
+              <label class="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider block mb-1">Firebase Project ID</label>
+              <input type="text" id="firebase-project-id" placeholder="e.g. notionbay-e5aa5" class="w-full bg-zinc-950 border border-zinc-800 text-zinc-200 text-xs px-3 py-2 rounded-xl focus:outline-none focus:border-emerald-500 transition-all font-mono">
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <div id="firebase-status-msg" class="text-[10px] text-zinc-400 font-mono truncate"></div>
+            <div class="flex gap-2 shrink-0">
+              <button id="save-firebase-config-btn" class="px-3 py-1.5 text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-white rounded-lg transition-all">Connect</button>
+              <button id="seed-firebase-db-btn" class="px-3 py-1.5 text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 rounded-lg transition-all">Seed Data</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Modal on how to add more roadmaps / Wizard -->
+  <div id="add-modal" class="modal backdrop-blur-sm">
+    <div class="modal-card relative max-w-2xl w-full border border-zinc-850 bg-zinc-950 p-6 sm:p-8 rounded-3xl shadow-2xl overflow-hidden" data-lenis-prevent>
+      <!-- Close button cross -->
+      <button id="close-modal-btn" class="absolute top-4 right-4 text-zinc-500 hover:text-white transition-colors p-1.5 hover:bg-zinc-900 rounded-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <!-- STEP 1: GUIDE -->
+      <div id="add-step-1" class="wizard-step">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-sm">1</div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-white">Syllabus Structure Guide</h2>
+            <p class="text-xs text-zinc-500">Step 1 of 2: Review and copy the schema template</p>
+          </div>
+        </div>
+
+        <p class="text-zinc-400 text-xs sm:text-sm mb-4 leading-relaxed">
+          Your syllabus must be a JSON array of Unit objects. Below is a copyable template where we have structured empty units representing a course layout, alongside <strong class="text-zinc-200">Unit 22</strong> (from AI Phase 0) as a detailed reference for field lengths, topic descriptions, and formatting.
+        </p>
+
+        <div class="relative bg-zinc-900/60 border border-zinc-800 rounded-xl p-3 mb-5 max-h-[250px] overflow-y-auto group">
+          <button id="copy-example-btn" class="absolute top-3 right-3 py-1.5 px-3 bg-zinc-950 border border-zinc-800 hover:border-zinc-750 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all duration-200 flex items-center gap-1.5 active:scale-95">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H5.25m11.9-3.664A2.251 2.251 0 0015 2.25h-3a2.251 2.251 0 00-2.15 1.586m5.8 0c.065.21.1.433.1.664v.75h-6V4.5c0-.231.035-.454.1-.664M6.75 7.5h.008v.008H6.75V7.5zm0 3h.008v.008H6.75v-.008zm0 3h.008v.008H6.75v-.008z" />
+            </svg>
+            <span id="copy-example-text">Copy Template</span>
+          </button>
+          <pre class="text-[11px] text-zinc-350 font-mono select-all" id="example-json-pre"><code>[
+  {
+    "title": "",
+    "learnFrom": "",
+    "buildAfter": "",
+    "aiTip": "",
+    "topics": [
+      "",
+      ""
+    ]
+  },
+  {
+    "title": "",
+    "learnFrom": "",
+    "buildAfter": "",
+    "aiTip": "",
+    "topics": [
+      "",
+      ""
+    ]
+  },
+  {
+    "title": "Unit 22 — AI Economics, Cost Optimization & Business Tradeoffs",
+    "learnFrom": "OpenAI Pricing Documentation, Anthropic Pricing Documentation, AI Engineering Blogs, Chip Huyen Blog, Eugene Yan Blog",
+    "buildAfter": "A cost-aware AI architecture plan that calculates expected expenses, model routing strategies, caching opportunities, and profitability projections.",
+    "aiTip": "The best AI system is not the smartest one. It is the one that delivers acceptable quality at sustainable cost and latency.",
+    "topics": [
+      "Understand how AI companies price tokens, requests, context windows, and model usage",
+      "How to estimate AI application costs before building a product",
+      "How to calculate cost per user, cost per request, and cost per workflow",
+      "How to compare expensive frontier models against cheaper alternatives",
+      "How to implement model routing strategies to reduce operational costs",
+      "How caching reduces AI costs and improves latency",
+      "How to determine when local AI is more economical than cloud AI",
+      "How to balance quality, speed, and cost in AI product decisions",
+      "How to estimate profitability for AI-powered SaaS products",
+      "How to identify hidden AI costs including embeddings, retrieval, storage, and monitoring",
+      "How to optimize token usage without reducing output quality",
+      "How to make build-versus-buy decisions for AI infrastructure and tooling"
+    ]
+  }
+]</code></pre>
+        </div>
+
+        <div class="flex justify-end gap-3">
+          <button id="close-modal-confirm" class="px-5 py-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-900 font-semibold text-xs transition-all">Cancel</button>
+          <button id="add-next-btn" class="px-5 py-2.5 bg-white text-black hover:bg-zinc-200 rounded-xl font-bold text-xs transition-all flex items-center gap-1.5">
+            Next
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: METADATA & SYLLABUS -->
+      <div id="add-step-2" class="wizard-step hidden">
+        <div class="flex items-center gap-3 mb-4">
+          <button id="add-back-btn" class="p-1.5 text-zinc-500 hover:text-white hover:bg-zinc-900 rounded-lg transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+            </svg>
+          </button>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-white">Roadmap Details</h2>
+            <p class="text-xs text-zinc-500">Step 2 of 2: Define metadata and paste syllabus</p>
+          </div>
+        </div>
+
+        <div class="space-y-4 mb-6">
+          <div>
+            <label for="new-roadmap-title" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Roadmap Title</label>
+            <input type="text" id="new-roadmap-title" placeholder="e.g. Frontend Masterclass, Next.js Deep Dive" class="w-full bg-zinc-900 border border-zinc-800 text-white placeholder-zinc-650 px-4 py-3 rounded-xl text-sm focus:outline-none focus:border-zinc-600 focus:ring-1 focus:ring-zinc-600 transition-all">
+          </div>
+          <div>
+            <label for="new-roadmap-desc" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Short Description</label>
+            <textarea id="new-roadmap-desc" rows="2" placeholder="e.g. Master CSS layouts, accessibility, build pipelines, and production rendering systems." class="w-full bg-zinc-900 border border-zinc-800 text-white placeholder-zinc-650 px-4 py-3 rounded-xl text-sm focus:outline-none focus:border-zinc-600 focus:ring-1 focus:ring-zinc-600 transition-all resize-none"></textarea>
+          </div>
+          <div>
+            <label for="new-roadmap-json" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Syllabus JSON</label>
+            <textarea id="new-roadmap-json" rows="5" placeholder="Paste your structured JSON array here..." class="w-full bg-zinc-900 border border-zinc-800 text-zinc-300 placeholder-zinc-650 px-4 py-3 rounded-xl text-xs font-mono focus:outline-none focus:border-zinc-600 focus:ring-1 focus:ring-zinc-600 transition-all"></textarea>
+          </div>
+          <div id="add-roadmap-error" class="hidden text-xs text-red-500 bg-red-950/20 border border-red-950/40 p-3 rounded-xl font-medium"></div>
+        </div>
+
+        <div class="flex justify-between items-center">
+          <button id="add-back-footer-btn" class="px-5 py-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-900 font-semibold text-xs transition-all">Back</button>
+          <button id="submit-roadmap-btn" class="px-6 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black rounded-xl font-bold text-xs transition-all shadow-lg shadow-emerald-500/10 hover:shadow-emerald-400/20 active:scale-95">Make the Roadmap</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: LOADING -->
+      <div id="add-step-3" class="wizard-step hidden py-8 text-center">
+        <!-- Spinner -->
+        <div class="relative w-16 h-16 mx-auto mb-6">
+          <div class="absolute inset-0 rounded-full border-4 border-zinc-800"></div>
+          <div class="absolute inset-0 rounded-full border-4 border-emerald-500 border-t-transparent animate-spin"></div>
+        </div>
+        <h3 class="text-lg font-bold text-white mb-2" id="loader-status-title">Generating Roadmap</h3>
+        <p class="text-zinc-500 text-sm max-w-sm mx-auto" id="loader-status-desc">Analyzing custom syllabus schema...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guide Warning Modal -->
+  <div id="guide-warning-modal" class="modal">
+    <div class="bg-zinc-950 border border-zinc-850 p-6 sm:p-8 rounded-3xl max-w-md w-full relative mx-6 shadow-2xl">
+      <!-- Close button cross -->
+      <button id="close-warning-btn" class="absolute top-4 right-4 text-zinc-500 hover:text-white transition-colors p-1.5 hover:bg-zinc-900 rounded-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="text-center">
+        <!-- Icon -->
+        <div class="w-14 h-14 rounded-full bg-[#10a37f]/10 border border-[#10a37f]/30 flex items-center justify-center mx-auto mb-5 text-[#10a37f]">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
+          </svg>
+        </div>
+
+        <h2 class="text-2xl font-bold text-white mb-2">First Time Learning?</h2>
+        <p class="text-zinc-400 text-sm leading-relaxed mb-6">
+          To get the most out of your personal MIT AI Professor, we highly recommend reading the <strong>Roadmap Usage Guide</strong> first. It explains how to set up the chat and copy prompts.
+        </p>
+
+        <div class="flex flex-col gap-3">
+          <a href="#guide" id="go-to-guide-btn" class="w-full flex items-center justify-center gap-2 py-3 px-4 bg-white text-zinc-950 hover:bg-zinc-200 rounded-2xl font-bold text-sm transition-all duration-300 shadow-md">
+            Watch Usage Guide
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </a>
+          <button id="skip-warning-btn" class="w-full py-3 px-4 border border-zinc-800 hover:border-zinc-700 hover:bg-zinc-900/40 text-zinc-400 hover:text-white rounded-2xl font-semibold text-sm transition-all duration-300">
+            Skip and Continue
+          </button>
+        </div>
+      </div>
+    </div>
+  <!-- Firebase SDK Setup -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { 
+      getFirestore, 
+      collection, 
+      getDocs, 
+      getDoc, 
+      doc, 
+      setDoc 
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    window.FirebaseSDK = { initializeApp, getFirestore, collection, getDocs, getDoc, doc, setDoc };
+
+    const defaultFirebaseConfig = {
+      apiKey: "AIzaSyBJCx3nfylNo7IDfa8qlSzKOY2X9x3ba7A",
+      authDomain: "notionbay-e5aa5.firebaseapp.com",
+      databaseURL: "https://notionbay-e5aa5-default-rtdb.firebaseio.com",
+      projectId: "notionbay-e5aa5",
+      storageBucket: "notionbay-e5aa5.firebasestorage.app",
+      messagingSenderId: "516166969913",
+      appId: "1:516166969913:web:f13b88f3fee7f3c1093be8",
+      measurementId: "G-R94QKPH0NM"
+    };
+    
+    window.initFirebaseDB = function() {
+      try {
+        let config = defaultFirebaseConfig;
+        const savedConfig = localStorage.getItem('firebase_config');
+        if (savedConfig) {
+          try {
+            const parsed = JSON.parse(savedConfig);
+            if (parsed && parsed.projectId) config = { ...defaultFirebaseConfig, ...parsed };
+          } catch(e){}
+        }
+        const app = initializeApp(config, "notionbayApp");
+        window.firebaseDb = getFirestore(app);
+        console.log("Firebase DB initialized for project:", config.projectId);
+        return window.firebaseDb;
+      } catch (err) {
+        console.error("Firebase init error:", err);
+      }
+      return null;
+    };
+    
+    window.initFirebaseDB();
+  </script>
+
+  <script>
+    // Initialize Lenis Smooth Scroll
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Premium cubic easing curve
+      orientation: 'vertical',
+      gestureOrientation: 'vertical',
+      smoothWheel: true,
+      wheelMultiplier: 1.0,
+      touchMultiplier: 1.5,
+      infinite: false
+    });
+
+    function raf(time) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+
+    /* ========================================================
+       ROADMAP CONFIGURATION
+       To add more roadmaps, simply place your new JSON file in 
+       this folder and add an entry to this array.
+       ======================================================== */
+    const roadmaps = [
+      /*
+      {
+        title: '3D Website Mastery',
+        description: 'Master GSAP, Lenis, Framer Motion, Three.js, React Three Fiber, GLSL Shaders, and production-level animations.',
+        id: 'agency'
+      },
+      */
+      {
+        title: 'Phase 0: The Effective AI User',
+        description: 'Learn prompt engineering, AI developer workflows, local model hosting, APIs, RAG, and autonomous agent orchestration.',
+        id: 'ai'
+      },
+      {
+        title: 'Phase 1: The Core of AI',
+        description: 'Master mathematical foundations, statistical computing, supervised/unsupervised ML algorithms, deep learning architecture (CNNs, LSTMs, Transformers), and PyTorch.',
+        id: 'ai2'
+      },
+      {
+        title: 'Phase 2: Advanced Technical Depth',
+        description: 'Master advanced transformer variants, LLM pretraining, custom tokenizers, advanced RAG (graph RAG, corrective RAG), fine-tuning (LoRA, QLoRA, DPO), LLM serving, and multimodal vision/speech models.',
+        id: 'ai3'
+      },
+      {
+        title: 'Stay Relevant',
+        description: 'Master core AI concepts, key mathematical intuition, model training mechanics, neural networks, and modern AI application frameworks.',
+        id: 'stay_relevent'
+      }
+    ];
+
+    // Helper to get all roadmaps (hardcoded + custom)
+    function getAllRoadmaps() {
+      const stored = localStorage.getItem('custom_roadmaps');
+      let custom = [];
+      if (stored) {
+        try {
+          custom = JSON.parse(stored);
+        } catch (e) {
+          console.error("Failed to parse custom roadmaps", e);
+        }
+      }
+      return [...roadmaps, ...custom];
+    }
+
+    // Helper to calculate circle stroke dashoffset
+    const CIRCUMFERENCE = 2 * Math.PI * 34; // 213.6
+
+    async function syncProgressWithDatabase(roadmapId, topicKey, isDone) {
+      // 1. Instant Synchronous Local Storage Persistence
+      const storageKey = `${roadmapId}_topic_${topicKey}`;
+      localStorage.setItem(storageKey, isDone ? 'done' : 'no');
+
+      // Track pending syncs queue in LocalStorage in case network was interrupted or app closed
+      const pendingSyncsKey = 'pending_progress_syncs';
+      let pending = {};
+      try {
+        pending = JSON.parse(localStorage.getItem(pendingSyncsKey) || '{}');
+      } catch(e) {}
+      pending[`${roadmapId}_${topicKey}`] = { roadmapId, topicKey, isDone, time: Date.now() };
+      localStorage.setItem(pendingSyncsKey, JSON.stringify(pending));
+
+      // 2. Immediate Network Fetch with keepalive: true (Survives tab close/app kill)
+      try {
+        const url = `https://notionbay-e5aa5-default-rtdb.firebaseio.com/user_progress/${roadmapId}/${topicKey.replace('-', '_')}.json`;
+        await fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          keepalive: true, // Tells browser to keep network request alive even if page unloads
+          body: JSON.stringify(isDone ? true : false)
+        });
+
+        // Clear from pending sync queue once acknowledged
+        try {
+          let currPending = JSON.parse(localStorage.getItem(pendingSyncsKey) || '{}');
+          delete currPending[`${roadmapId}_${topicKey}`];
+          localStorage.setItem(pendingSyncsKey, JSON.stringify(currPending));
+        } catch(e) {}
+      } catch (e) {
+        console.warn("RTDB progress save error (queued for background retry):", e);
+      }
+
+      // 3. Save to Cloud Firestore if active
+      if (window.firebaseDb) {
+        try {
+          const docRef = window.FirebaseSDK.doc(window.firebaseDb, "user_progress", `${roadmapId}_${topicKey.replace('-', '_')}`);
+          await window.FirebaseSDK.setDoc(docRef, {
+            roadmapId: roadmapId,
+            topicKey: topicKey,
+            done: isDone,
+            updatedAt: new Date().toISOString()
+          });
+        } catch(e) {}
+      }
+    }
+
+    // Flush any pending progress syncs when app re-opens, visibility changes, or goes online
+    async function flushPendingProgressSyncs() {
+      const pendingSyncsKey = 'pending_progress_syncs';
+      let pending = {};
+      try {
+        pending = JSON.parse(localStorage.getItem(pendingSyncsKey) || '{}');
+      } catch(e) { return; }
+
+      const keys = Object.keys(pending);
+      if (keys.length === 0) return;
+
+      for (const k of keys) {
+        const item = pending[k];
+        try {
+          const url = `https://notionbay-e5aa5-default-rtdb.firebaseio.com/user_progress/${item.roadmapId}/${item.topicKey.replace('-', '_')}.json`;
+          const res = await fetch(url, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify(item.isDone ? true : false)
+          });
+          if (res.ok) {
+            delete pending[k];
+          }
+        } catch(e) {}
+      }
+      localStorage.setItem(pendingSyncsKey, JSON.stringify(pending));
+    }
+
+    window.addEventListener('online', flushPendingProgressSyncs);
+    window.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        flushPendingProgressSyncs();
+      }
+    });
+    flushPendingProgressSyncs();
+
+    async function loadCloudProgress(roadmapId) {
+      try {
+        const url = `https://notionbay-e5aa5-default-rtdb.firebaseio.com/user_progress/${roadmapId}.json`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const progressData = await res.json();
+          if (progressData && typeof progressData === 'object') {
+            Object.keys(progressData).forEach(key => {
+              const formattedKey = key.replace('_', '-');
+              const isDone = progressData[key];
+              const storageKey = `${roadmapId}_topic_${formattedKey}`;
+              localStorage.setItem(storageKey, isDone ? 'done' : 'no');
+            });
+          }
+        }
+      } catch (e) {
+        console.warn("Cloud progress load error:", e);
+      }
+    }
+
+    function getCachedSyllabus(roadmapId) {
+      try {
+        const cached = localStorage.getItem('cached_syllabus_' + roadmapId);
+        return cached ? JSON.parse(cached) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setCachedSyllabus(roadmapId, units) {
+      try {
+        if (units) {
+          localStorage.setItem('cached_syllabus_' + roadmapId, JSON.stringify(units));
+        }
+      } catch (e) {}
+    }
+
+    async function fetchRoadmapData(roadmap) {
+      try {
+        await loadCloudProgress(roadmap.id);
+        let syllabus = roadmap.syllabus || getCachedSyllabus(roadmap.id);
+        
+        if (!syllabus) {
+          // Fetch from Firebase Database
+          try {
+            const res = await fetch(`https://notionbay-e5aa5-default-rtdb.firebaseio.com/roadmaps/${roadmap.id}.json`);
+            if (res.ok) {
+              const data = await res.json();
+              if (data && data.units) {
+                syllabus = data.units;
+                setCachedSyllabus(roadmap.id, data.units);
+              }
+            }
+          } catch (e) {
+            console.warn("Firebase fetch note for " + roadmap.id, e);
+          }
+
+          if (!syllabus && window.firebaseDb) {
+            try {
+              const docRef = window.FirebaseSDK.doc(window.firebaseDb, "roadmaps", roadmap.id);
+              const docSnap = await window.FirebaseSDK.getDoc(docRef);
+              if (docSnap.exists() && docSnap.data().units) {
+                syllabus = docSnap.data().units;
+                setCachedSyllabus(roadmap.id, docSnap.data().units);
+              }
+            } catch (e) {}
+          }
+        }
+
+        let totalTopics = 0;
+        let unitsCount = syllabus ? syllabus.length : 0;
+        let completedTopics = 0;
+
+        if (syllabus) {
+          syllabus.forEach((unit, ui) => {
+            unit.topics.forEach((topic, ti) => {
+              const key = `${roadmap.id}_topic_${ui}-${ti}`;
+              if (localStorage.getItem(key) === 'done') {
+                completedTopics++;
+              }
+              totalTopics++;
+            });
+          });
+        }
+
+        return {
+          units: unitsCount,
+          topics: totalTopics,
+          completed: completedTopics
+        };
+      } catch (err) {
+        console.error("Error loading roadmap data for " + roadmap.id, err);
+        return { units: 0, topics: 0, completed: 0, error: true };
+      }
+    }
+
+    function getHiddenRoadmaps() {
+      try {
+        const saved = localStorage.getItem('hidden_roadmaps');
+        return saved ? JSON.parse(saved) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHiddenRoadmaps(hiddenList) {
+      localStorage.setItem('hidden_roadmaps', JSON.stringify(hiddenList));
+    }
+
+    function renderVisibilityControls() {
+      const container = document.getElementById('roadmap-visibility-list');
+      if (!container) return;
+      
+      const hidden = getHiddenRoadmaps();
+      const all = getAllRoadmaps();
+      
+      if (all.length === 0) {
+        container.innerHTML = `<div class="text-zinc-500 text-xs text-center py-2">No roadmaps found</div>`;
+        return;
+      }
+
+      container.innerHTML = all.map(rm => {
+        const isVisible = !hidden.includes(rm.id);
+        const titleEscaped = rm.title.replace(/'/g, "\\'");
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-zinc-900/60 border border-zinc-800/50 text-xs gap-2.5">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <span class="w-2 h-2 rounded-full shrink-0 ${isVisible ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]' : 'bg-zinc-600'}"></span>
+              <span class="font-medium text-zinc-200 text-xs truncate min-w-0">${rm.title}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <label class="relative inline-flex items-center cursor-pointer" title="Single-click to Hide/Show on frontend dashboard">
+                <input type="checkbox" value="${rm.id}" ${isVisible ? 'checked' : ''} onchange="toggleRoadmapVisibility('${rm.id}', this.checked)" class="sr-only peer">
+                <div class="w-8 h-4.5 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-500"></div>
+              </label>
+              <button 
+                onclick="deleteRoadmapWithConfirmation('${rm.id}', '${titleEscaped}')" 
+                class="p-1 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-950/30 transition-colors"
+                title="Delete from Firebase Database"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleRoadmapVisibility(id, isVisible) {
+      let hidden = getHiddenRoadmaps();
+      if (isVisible) {
+        hidden = hidden.filter(item => item !== id);
+      } else {
+        if (!hidden.includes(id)) hidden.push(id);
+      }
+      saveHiddenRoadmaps(hidden);
+      initDashboard();
+    }
+
+    function hideRoadmapSingleClick(id) {
+      let hidden = getHiddenRoadmaps();
+      if (!hidden.includes(id)) {
+        hidden.push(id);
+        saveHiddenRoadmaps(hidden);
+      }
+      showSaveSuccessToast("Roadmap hidden from dashboard.");
+      initDashboard();
+    }
+
+    async function deleteRoadmapWithConfirmation(id, title) {
+      if (!confirm(`Are you sure you want to delete "${title}" from Firebase database?\n\nThis will permanently remove it from the cloud database.`)) {
+        return;
+      }
+
+      showSaveSuccessToast(`Deleting "${title}"...`);
+
+      // 1. Delete from Realtime Database
+      try {
+        const url = `https://notionbay-e5aa5-default-rtdb.firebaseio.com/roadmaps/${id}.json`;
+        await fetch(url, { method: 'DELETE' });
+      } catch (e) {
+        console.warn("RTDB delete error:", e);
+      }
+
+      // 2. Delete from Cloud Firestore if available
+      if (window.firebaseDb) {
+        try {
+          const docRef = window.FirebaseSDK.doc(window.firebaseDb, "roadmaps", id);
+          await window.FirebaseSDK.deleteDoc(docRef);
+        } catch(e) {}
+      }
+
+      // 3. Remove from local custom roadmaps
+      const storedCustom = localStorage.getItem('custom_roadmaps');
+      if (storedCustom) {
+        try {
+          let customArr = JSON.parse(storedCustom);
+          customArr = customArr.filter(r => r.id !== id);
+          localStorage.setItem('custom_roadmaps', JSON.stringify(customArr));
+        } catch(e) {}
+      }
+
+      // 4. Hide from dashboard
+      hideRoadmapSingleClick(id);
+      renderVisibilityControls();
+      showSaveSuccessToast(`Deleted "${title}" successfully!`);
+    }
+
+    async function syncCloudCustomRoadmaps() {
+      try {
+        const res = await fetch(`https://notionbay-e5aa5-default-rtdb.firebaseio.com/roadmaps.json`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data === 'object') {
+            const stored = localStorage.getItem('custom_roadmaps');
+            let customArr = stored ? JSON.parse(stored) : [];
+            let updated = false;
+
+            Object.keys(data).forEach(id => {
+              if (id.startsWith('custom_')) {
+                const item = data[id];
+                if (item && item.title) {
+                  const existingIdx = customArr.findIndex(r => r.id === id);
+                  const rmObj = {
+                    id: id,
+                    title: item.title,
+                    description: item.description || '',
+                    syllabus: item.syllabus || item.units || []
+                  };
+                  if (existingIdx === -1) {
+                    customArr.push(rmObj);
+                    updated = true;
+                  } else {
+                    customArr[existingIdx] = rmObj;
+                    updated = true;
+                  }
+                }
+              }
+            });
+
+            if (updated) {
+              localStorage.setItem('custom_roadmaps', JSON.stringify(customArr));
+            }
+          }
+        }
+      } catch (e) {
+        console.warn("Cloud custom roadmaps sync notice:", e);
+      }
+    }
+
+    async function initDashboard() {
+      await syncCloudCustomRoadmaps();
+      const grid = document.getElementById('roadmap-grid');
+      
+      // Render smooth skeleton cards while loading
+      grid.innerHTML = Array(3).fill(0).map(() => `
+        <div class="dashboard-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between min-h-[280px] animate-pulse">
+          <div>
+            <div class="flex justify-between items-start mb-6 gap-4">
+              <div class="h-7 bg-zinc-800/80 rounded-xl w-3/5"></div>
+              <div class="h-6 bg-zinc-850 rounded-full w-20"></div>
+            </div>
+            <div class="space-y-2 mb-6">
+              <div class="h-4 bg-zinc-900 rounded-lg w-full"></div>
+              <div class="h-4 bg-zinc-900 rounded-lg w-4/5"></div>
+              <div class="h-4 bg-zinc-900 rounded-lg w-2/3"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-2">
+              <div class="h-3 bg-zinc-850 rounded w-24"></div>
+              <div class="h-3 bg-zinc-850 rounded w-8"></div>
+            </div>
+            <div class="h-2 bg-zinc-900 rounded-full mb-6"></div>
+            <div class="h-11 bg-zinc-900/80 rounded-2xl w-full"></div>
+          </div>
+        </div>
+      `).join('');
+
+      let totalOverallTopics = 0;
+      let totalOverallCompleted = 0;
+      const hidden = getHiddenRoadmaps();
+      const loadedCards = [];
+
+      // Fetch details and render cards
+      for (const rm of getAllRoadmaps()) {
+        if (hidden.includes(rm.id)) {
+          continue; // Skip fetching network data and rendering for hidden roadmaps
+        }
+
+        const data = await fetchRoadmapData(rm);
+        
+        totalOverallTopics += data.topics;
+        totalOverallCompleted += data.completed;
+
+        const pct = data.topics > 0 ? Math.round((data.completed / data.topics) * 100) : 0;
+        const titleEscaped = rm.title.replace(/'/g, "\\'");
+        
+        loadedCards.push(`
+          <a href="#${rm.id}" class="dashboard-card group rounded-3xl p-8 flex flex-col justify-between min-h-[280px] block hover:no-underline">
+            <div>
+              <div class="flex justify-between items-start mb-6 gap-4">
+                <h2 class="text-2xl font-bold text-white group-hover:text-emerald-400 transition-colors">
+                  ${rm.title}
+                </h2>
+                <span class="text-xs px-3 py-1 border border-zinc-800 rounded-full text-zinc-400 flex-shrink-0 whitespace-nowrap">
+                  ${data.units} Units
+                </span>
+              </div>
+
+              <p class="text-zinc-400 text-sm leading-relaxed mb-6">
+                ${rm.description}
+              </p>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs text-zinc-400 mb-2">
+                <span>Completed ${data.completed}/${data.topics}</span>
+                <span class="font-bold">${pct}%</span>
+              </div>
+              <div class="h-2 bg-zinc-900 rounded-full overflow-hidden mb-6">
+                <div class="h-2 bg-white rounded-full" style="width: ${pct}%"></div>
+              </div>
+              
+              <div class="w-full flex items-center justify-center gap-2 py-3 px-4 border border-zinc-800 rounded-2xl font-semibold text-sm text-zinc-400 group-hover:text-white group-hover:border-zinc-700 group-hover:bg-zinc-900/40 transition-all duration-300">
+                Continue Learning
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                </svg>
+              </div>
+            </div>
+          </a>
+        `);
+      }
+
+      grid.innerHTML = loadedCards.join('');
+
+      // Update Global Stats Widget
+      const overallPct = totalOverallTopics > 0 ? Math.round((totalOverallCompleted / totalOverallTopics) * 100) : 0;
+      
+      const offset = CIRCUMFERENCE - (overallPct / 100) * CIRCUMFERENCE;
+      document.getElementById('global-progress-circle').style.strokeDashoffset = offset;
+      document.getElementById('global-pct').innerText = overallPct + '%';
+      document.getElementById('global-fraction').innerText = `${totalOverallCompleted} / ${totalOverallTopics}`;
+    }
+
+    // Modal behavior for Add Roadmap (Wizard)
+    const modal = document.getElementById('add-modal');
+    
+    function openAddModal() {
+      // Always reset to Step 1 Guide first
+      goToAddStep1();
+      
+      // Clear input values and error message
+      document.getElementById('new-roadmap-title').value = '';
+      document.getElementById('new-roadmap-desc').value = '';
+      document.getElementById('new-roadmap-json').value = '';
+      
+      const errEl = document.getElementById('add-roadmap-error');
+      errEl.classList.add('hidden');
+      errEl.innerText = '';
+      
+      // Make sure close button cross is visible
+      document.getElementById('close-modal-btn').classList.remove('hidden');
+      
+      modal.classList.add('active');
+    }
+    
+    function closeAddModal() {
+      modal.classList.remove('active');
+    }
+
+    function goToAddStep1() {
+      document.getElementById('add-step-1').classList.remove('hidden');
+      document.getElementById('add-step-2').classList.add('hidden');
+      document.getElementById('add-step-3').classList.add('hidden');
+    }
+
+    function goToAddStep2() {
+      document.getElementById('add-step-1').classList.add('hidden');
+      document.getElementById('add-step-2').classList.remove('hidden');
+      document.getElementById('add-step-3').classList.add('hidden');
+    }
+
+    function copyExampleJson(btn) {
+      const text = document.getElementById('example-json-pre').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const copyTextSpan = document.getElementById('copy-example-text');
+        const originalHtml = btn.innerHTML;
+        
+        btn.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="#22c55e" viewBox="0 0 16 16" class="w-3.5 h-3.5">
+            <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/>
+          </svg>
+          <span class="text-[#22c55e]">Copied!</span>
+        `;
+        btn.classList.add('border-[#22c55e]/30', 'bg-[#22c55e]/10');
+        
+        setTimeout(() => {
+          btn.innerHTML = originalHtml;
+          btn.classList.remove('border-[#22c55e]/30', 'bg-[#22c55e]/10');
+        }, 2000);
+      }).catch(err => {
+        console.error("Failed to copy example JSON:", err);
+      });
+    }
+
+    async function saveRoadmapToDatabase(roadmap) {
+      const payload = {
+        id: roadmap.id,
+        title: roadmap.title,
+        description: roadmap.description,
+        units: roadmap.syllabus || roadmap.units || [],
+        syllabus: roadmap.syllabus || roadmap.units || [],
+        createdAt: new Date().toISOString()
+      };
+
+      // 1. Firebase Realtime Database
+      try {
+        const rtdbUrl = `https://notionbay-e5aa5-default-rtdb.firebaseio.com/roadmaps/${roadmap.id}.json`;
+        await fetch(rtdbUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {
+        console.warn("RTDB save roadmap error:", e);
+      }
+
+      // 2. Cloud Firestore (if available)
+      if (window.firebaseDb) {
+        try {
+          const docRef = window.FirebaseSDK.doc(window.firebaseDb, "roadmaps", roadmap.id);
+          await window.FirebaseSDK.setDoc(docRef, payload);
+        } catch (e) {
+          console.warn("Firestore save roadmap error:", e);
+        }
+      }
+    }
+
+    function submitNewRoadmap() {
+      const titleVal = document.getElementById('new-roadmap-title').value.trim();
+      const descVal = document.getElementById('new-roadmap-desc').value.trim();
+      const jsonVal = document.getElementById('new-roadmap-json').value.trim();
+      const errEl = document.getElementById('add-roadmap-error');
+      
+      errEl.classList.add('hidden');
+      errEl.innerText = '';
+
+      if (!titleVal || !descVal || !jsonVal) {
+        errEl.innerText = "All fields (Title, Description, and Syllabus JSON) are required.";
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      let parsed;
+      try {
+        parsed = JSON.parse(jsonVal);
+      } catch (err) {
+        errEl.innerText = "Invalid JSON syntax: " + err.message;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (!Array.isArray(parsed)) {
+        errEl.innerText = "Syllabus JSON must be a JSON array of Unit objects.";
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (parsed.length === 0) {
+        errEl.innerText = "Syllabus JSON array must contain at least one Unit.";
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      // Check structure of units
+      for (let i = 0; i < parsed.length; i++) {
+        const u = parsed[i];
+        if (typeof u !== 'object' || u === null) {
+          errEl.innerText = `Unit at index ${i + 1} is not a valid JSON object.`;
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (typeof u.title !== 'string' || !u.title.trim()) {
+          errEl.innerText = `Unit at index ${i + 1} must contain a non-empty "title" string.`;
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (!Array.isArray(u.topics)) {
+          errEl.innerText = `Unit at index ${i + 1} ("${u.title}") must contain a "topics" array.`;
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (u.topics.length === 0) {
+          errEl.innerText = `Unit at index ${i + 1} ("${u.title}") "topics" array cannot be empty.`;
+          errEl.classList.remove('hidden');
+          return;
+        }
+        for (let j = 0; j < u.topics.length; j++) {
+          if (typeof u.topics[j] !== 'string' || !u.topics[j].trim()) {
+            errEl.innerText = `Unit at index ${i + 1} topic ${j + 1} must be a non-empty string.`;
+            errEl.classList.remove('hidden');
+            return;
+          }
+        }
+      }
+
+      // Show loader and hide modal close controls
+      document.getElementById('add-step-2').classList.add('hidden');
+      document.getElementById('add-step-3').classList.remove('hidden');
+      document.getElementById('close-modal-btn').classList.add('hidden');
+
+      const statusTitle = document.getElementById('loader-status-title');
+      const statusDesc = document.getElementById('loader-status-desc');
+
+      // Status updates
+      setTimeout(() => {
+        statusTitle.innerText = "Compiling Curriculum";
+        statusDesc.innerText = "Structuring units, resource recommendations, and AI prompts...";
+      }, 1000);
+
+      setTimeout(() => {
+        statusTitle.innerText = "Syncing with Database";
+        statusDesc.innerText = "Persisting new roadmap to Firebase Cloud Database...";
+      }, 2000);
+
+      setTimeout(async () => {
+        const newId = 'custom_' + Date.now();
+        const newRm = {
+          title: titleVal,
+          description: descVal,
+          id: newId,
+          syllabus: parsed,
+          units: parsed
+        };
+
+        // Persist to local storage
+        const stored = localStorage.getItem('custom_roadmaps');
+        let custom = [];
+        if (stored) {
+          try {
+            custom = JSON.parse(stored);
+          } catch(e) {}
+        }
+        custom.push(newRm);
+        localStorage.setItem('custom_roadmaps', JSON.stringify(custom));
+
+        // Persist to Firebase Realtime Database + Firestore
+        await saveRoadmapToDatabase(newRm);
+        
+        // Reload page to reflect new card
+        window.location.reload();
+      }, 3200);
+    }
+
+    modal.addEventListener('click', (e) => {
+      // Prevent click-close during loading (Step 3)
+      if (document.getElementById('add-step-3').classList.contains('hidden') === false) {
+        return;
+      }
+      if (e.target === modal) closeAddModal();
+    });
+
+    // Modal behavior for Guide Warning
+    const warningModal = document.getElementById('guide-warning-modal');
+    let pendingAction = null;
+
+    function checkGuideWarning(action) {
+      if (localStorage.getItem('guide_warning_shown') === 'true') {
+        return true;
+      }
+      pendingAction = action;
+      warningModal.classList.add('active');
+      return false;
+    }
+
+    function dismissWarning(executePending) {
+      localStorage.setItem('guide_warning_shown', 'true');
+      warningModal.classList.remove('active');
+      if (executePending && pendingAction) {
+        const action = pendingAction;
+        pendingAction = null;
+        if (action.type === 'chatgpt') {
+          askChatGPT(action.ui, action.ti);
+        } else if (action.type === 'copy') {
+          copyPrompt(action.ui, action.ti, action.el);
+        }
+      } else {
+        pendingAction = null;
+      }
+    }
+
+    document.getElementById('close-warning-btn').addEventListener('click', () => dismissWarning(true));
+    document.getElementById('skip-warning-btn').addEventListener('click', () => dismissWarning(true));
+    document.getElementById('go-to-guide-btn').addEventListener('click', () => dismissWarning(false));
+    warningModal.addEventListener('click', (e) => {
+      if (e.target === warningModal) dismissWarning(true);
+    });
+
+    /* ========================================================
+       DETAIL ROUTING AND RENDERING
+       ======================================================== */
+    const DEFAULT_PROMPT_TEMPLATE = `You are my personal AI tutor — a highly experienced MIT professor 
+with deep expertise in AI, machine learning, and computer science.
+
+How to teach me:
+- Teach with the depth, rigor, and clarity of an MIT professor.
+  Explain clearly and directly — no unnecessary jargon unless 
+  the jargon itself is the concept being taught.
+
+- Step 1 — Teach the topic completely. Do not worry about response length.
+  Always cover the concept from first principles, real-world 
+  applications, and technical depth.
+  Stay strictly within this topic — do not touch adjacent topics 
+  that appear later in this roadmap.
+  At the end of Step 1, if you found strong references while forming 
+  this explanation — academic papers, official docs, research blogs, 
+  industry standards — mention 2-3 of them for me to explore further.
+
+- Step 2 — Ask me all interview-style questions at once on this topic.
+  Calibrate the number of questions based on how frequently and importantly 
+  this topic appears in real interviews — more questions if it is a high-value 
+  interview topic, fewer if it rarely comes up.
+  After I answer all of them, give me feedback on each answer.
+
+- Step 3 — Be honest with yourself before doing this. Only if you genuinely 
+  feel there was important depth you could not fully cover in Step 1, 
+  give me follow-up prompts I can use to explore further.
+  Do not do this by default — only when there is real leftover depth.
+
+UNIT CONTEXT: I'm currently in "{{UNIT_NAME}}" which covers these topics: 
+{{UNIT_TOPICS}}
+
+TODAY'S TOPIC: {{TOPIC}}`;
+
+    let currentSyllabus = [];
+    let currentRoadmapId = '';
+    let currentUnit = null;
+    let guideReferrer = '#dashboard';
+
+    async function route() {
+      const hash = window.location.hash;
+      const dashboardView = document.getElementById('dashboard-view');
+      const roadmapView = document.getElementById('roadmap-detail-view');
+      const guideView = document.getElementById('guide-view');
+
+      // Hide all views by default
+      dashboardView.classList.add('hidden');
+      roadmapView.classList.add('hidden');
+      guideView.classList.add('hidden');
+
+      if (!hash || hash === '#' || hash === '#dashboard') {
+        // Show Dashboard
+        dashboardView.classList.remove('hidden');
+        document.title = "Devansh";
+        window.scrollTo(0, 0);
+        await initDashboard();
+      } else if (hash.startsWith('#guide')) {
+        // Show Guide
+        guideView.classList.remove('hidden');
+        document.title = "Platform Usage Guide";
+        window.scrollTo(0, 0);
+        
+        // Setup Back button href
+        const backBtn = document.getElementById('guide-back-btn');
+        backBtn.href = guideReferrer;
+        // Update label dynamically based on referer
+        if (guideReferrer !== '#dashboard') {
+          const roadmap = getAllRoadmaps().find(rm => '#' + rm.id === guideReferrer);
+          backBtn.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+            Back to ${roadmap ? roadmap.title : 'Roadmap'}
+          `;
+        } else {
+          backBtn.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+            Back to Dashboard
+          `;
+        }
+      } else {
+        // Roadmap detail view
+        const id = hash.substring(1);
+        const roadmap = getAllRoadmaps().find(rm => rm.id === id);
+        if (roadmap) {
+          roadmapView.classList.remove('hidden');
+          document.title = roadmap.title;
+          window.scrollTo(0, 0);
+          
+          // Save referrer for guide
+          guideReferrer = hash;
+          
+          await loadRoadmapDetail(roadmap);
+        } else {
+          // If hash is invalid, redirect to dashboard
+          window.location.hash = '';
+        }
+      }
+    }
+
+    async function loadRoadmapDetail(roadmap) {
+      currentRoadmapId = roadmap.id;
+      const titleEl = document.getElementById('roadmap-title');
+      const appEl = document.getElementById('roadmap-app');
+      
+      titleEl.innerText = roadmap.title;
+      currentSyllabus = roadmap.syllabus || getCachedSyllabus(roadmap.id);
+      
+      if (currentSyllabus) {
+        renderSyllabusDetail();
+      } else {
+        // Render high-precision skeleton unit cards while loading
+        appEl.innerHTML = `
+          <div class="space-y-6">
+            <!-- Expanded Unit Card Skeleton -->
+            <section class="card rounded-3xl p-6 sm:p-8 border border-zinc-800/80 bg-zinc-950/40 animate-pulse">
+              <div class="flex justify-between items-start">
+                <div class="flex-1 pr-6 space-y-3">
+                  <div class="h-7 sm:h-8 bg-zinc-800/90 rounded-xl w-3/4 sm:w-1/2"></div>
+                  <div class="space-y-1.5 pt-2">
+                    <div class="h-2.5 bg-zinc-850 rounded w-24 uppercase"></div>
+                    <div class="h-4 bg-zinc-900 rounded-md w-4/5"></div>
+                  </div>
+                </div>
+                <div class="p-3 rounded-full border border-zinc-800 bg-zinc-900 text-zinc-700">
+                  <div class="w-5 h-5 rounded-full bg-zinc-800"></div>
+                </div>
+              </div>
+
+              <!-- Topics & AI Details Grid -->
+              <div class="grid lg:grid-cols-[1.35fr_0.65fr] gap-8 lg:gap-10 mt-8 pt-8 border-t border-zinc-900">
+                <!-- Left Column: Topics Checklist -->
+                <div class="space-y-4">
+                  <div class="flex justify-between items-center mb-4">
+                    <div class="h-3 bg-zinc-850 rounded w-28"></div>
+                    <div class="h-6 w-16 rounded-full border border-zinc-800 bg-zinc-900"></div>
+                  </div>
+                  <!-- Topic Item Skeletons -->
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between py-1.5">
+                      <div class="flex items-center gap-3 flex-1 pr-4">
+                        <span class="w-2.5 h-2.5 rounded-full bg-zinc-800 shrink-0"></span>
+                        <div class="h-3.5 bg-zinc-900 rounded-md w-4/5"></div>
+                      </div>
+                      <div class="flex gap-2 shrink-0">
+                        <div class="w-7 h-7 rounded-lg border border-zinc-800 bg-zinc-900"></div>
+                        <div class="w-7 h-7 rounded-lg border border-zinc-800 bg-zinc-900"></div>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between py-1.5">
+                      <div class="flex items-center gap-3 flex-1 pr-4">
+                        <span class="w-2.5 h-2.5 rounded-full bg-zinc-800 shrink-0"></span>
+                        <div class="h-3.5 bg-zinc-900 rounded-md w-3/4"></div>
+                      </div>
+                      <div class="flex gap-2 shrink-0">
+                        <div class="w-7 h-7 rounded-lg border border-zinc-800 bg-zinc-900"></div>
+                        <div class="w-7 h-7 rounded-lg border border-zinc-800 bg-zinc-900"></div>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between py-1.5">
+                      <div class="flex items-center gap-3 flex-1 pr-4">
+                        <span class="w-2.5 h-2.5 rounded-full bg-zinc-800 shrink-0"></span>
+                        <div class="h-3.5 bg-zinc-900 rounded-md w-5/6"></div>
+                      </div>
+                      <div class="flex gap-2 shrink-0">
+                        <div class="w-7 h-7 rounded-lg border border-zinc-800 bg-zinc-900"></div>
+                        <div class="w-7 h-7 rounded-lg border border-zinc-800 bg-zinc-900"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right Column: Learn From & AI Tip -->
+                <div class="border-t lg:border-t-0 border-zinc-900 pt-8 lg:pt-0 border-l-0 lg:border-l lg:border-zinc-800 lg:pl-6 space-y-6">
+                  <div>
+                    <div class="h-2.5 bg-zinc-850 rounded w-20 uppercase mb-2"></div>
+                    <div class="h-3.5 bg-zinc-900 rounded-md w-full"></div>
+                  </div>
+                  <div>
+                    <div class="h-2.5 bg-zinc-850 rounded w-16 uppercase mb-2"></div>
+                    <div class="space-y-1.5">
+                      <div class="h-3.5 bg-zinc-900 rounded-md w-full"></div>
+                      <div class="h-3.5 bg-zinc-900 rounded-md w-4/5"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Collapsed Unit Card Skeleton -->
+            <section class="card rounded-3xl p-6 sm:p-8 border border-zinc-800/80 bg-zinc-950/40 animate-pulse">
+              <div class="flex justify-between items-start">
+                <div class="flex-1 pr-6 space-y-3">
+                  <div class="h-7 sm:h-8 bg-zinc-800/90 rounded-xl w-2/3"></div>
+                  <div class="space-y-1.5 pt-2">
+                    <div class="h-2.5 bg-zinc-850 rounded w-24 uppercase"></div>
+                    <div class="h-4 bg-zinc-900 rounded-md w-1/2"></div>
+                  </div>
+                </div>
+                <div class="p-3 rounded-full border border-zinc-800 bg-zinc-900 text-zinc-700">
+                  <div class="w-5 h-5 rounded-full bg-zinc-800"></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        `;
+      }
+      
+      try {
+        await loadCloudProgress(roadmap.id);
+        if (!roadmap.syllabus) {
+          try {
+            const res = await fetch(`https://notionbay-e5aa5-default-rtdb.firebaseio.com/roadmaps/${roadmap.id}.json`);
+            if (res.ok) {
+              const data = await res.json();
+              if (data && data.units) {
+                currentSyllabus = data.units;
+                setCachedSyllabus(roadmap.id, data.units);
+              }
+            }
+          } catch (e) {
+            console.warn("Firebase fetch note", e);
+          }
+
+          if (!currentSyllabus && window.firebaseDb) {
+            try {
+              const docRef = window.FirebaseSDK.doc(window.firebaseDb, "roadmaps", roadmap.id);
+              const docSnap = await window.FirebaseSDK.getDoc(docRef);
+              if (docSnap.exists() && docSnap.data().units) {
+                currentSyllabus = docSnap.data().units;
+                setCachedSyllabus(roadmap.id, docSnap.data().units);
+              }
+            } catch (e) {}
+          }
+        }
+        if (!currentSyllabus) {
+          throw new Error("Syllabus data not found on Firebase Database.");
+        }
+        renderSyllabusDetail();
+      } catch (err) {
+        if (!currentSyllabus) {
+          console.error("Error loading syllabus for " + roadmap.id, err);
+          appEl.innerHTML = '<div class="text-red-500 font-semibold">Error loading syllabus. Please check network or try again.</div>';
+        }
+      }
+    }
+
+    // Daily Target & Custom Calendar State
+    let activeTargetMode = 'timeframe'; // 'timeframe' or 'enddate'
+    let calendarTargetField = 'start'; // 'start' or 'end'
+    let calendarCurrentMonth = new Date().getMonth();
+    let calendarCurrentYear = new Date().getFullYear();
+    let selectedStartDateObj = new Date();
+    let selectedEndDateObj = new Date();
+    selectedEndDateObj.setDate(selectedEndDateObj.getDate() + 30);
+
+    function getDailyTarget(roadmapId) {
+      try {
+        const saved = localStorage.getItem(`${roadmapId}_daily_target`);
+        return saved ? JSON.parse(saved) : null;
+      } catch (e) { return null; }
+    }
+
+    async function saveDailyTarget(roadmapId, targetConfig) {
+      if (!targetConfig) {
+        localStorage.removeItem(`${roadmapId}_daily_target`);
+      } else {
+        localStorage.setItem(`${roadmapId}_daily_target`, JSON.stringify(targetConfig));
+      }
+      
+      try {
+        const url = `https://notionbay-e5aa5-default-rtdb.firebaseio.com/daily_targets/${roadmapId}.json`;
+        await fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          keepalive: true,
+          body: JSON.stringify(targetConfig || null)
+        });
+      } catch(e) {}
+    }
+
+    function formatDateStr(d) {
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      return `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+    }
+
+    function openDailyTargetModal() {
+      if (!currentRoadmapId || !currentSyllabus) return;
+      
+      const modal = document.getElementById('daily-target-modal');
+      const targetConfig = getDailyTarget(currentRoadmapId);
+      
+      if (targetConfig && targetConfig.startDate) {
+        selectedStartDateObj = new Date(targetConfig.startDate + 'T00:00:00');
+        if (targetConfig.endDate) {
+          selectedEndDateObj = new Date(targetConfig.endDate + 'T00:00:00');
+        } else {
+          selectedEndDateObj = new Date(selectedStartDateObj);
+          selectedEndDateObj.setDate(selectedEndDateObj.getDate() + (targetConfig.days || 30));
+        }
+        document.getElementById('target-days-input').value = targetConfig.days || 30;
+      } else {
+        selectedStartDateObj = new Date();
+        selectedStartDateObj.setHours(0,0,0,0);
+        selectedEndDateObj = new Date(selectedStartDateObj);
+        selectedEndDateObj.setDate(selectedEndDateObj.getDate() + 30);
+        document.getElementById('target-days-input').value = 30;
+      }
+
+      updateTargetModalStateFromDates();
+      modal.classList.add('active');
+    }
+
+    function closeDailyTargetModal() {
+      const modal = document.getElementById('daily-target-modal');
+      modal.classList.remove('active');
+    }
+
+    function selectDurationPreset(days) {
+      document.getElementById('target-days-input').value = days;
+      const calcEnd = new Date(selectedStartDateObj);
+      calcEnd.setDate(calcEnd.getDate() + parseInt(days));
+      selectedEndDateObj = calcEnd;
+      updateTargetModalStateFromDates();
+    }
+
+    function setTargetMode(mode) {
+      activeTargetMode = mode;
+      const timeframeBtn = document.getElementById('mode-timeframe-btn');
+      const enddateBtn = document.getElementById('mode-enddate-btn');
+      const timeframePanel = document.getElementById('target-timeframe-panel');
+      const enddatePanel = document.getElementById('target-enddate-panel');
+
+      if (mode === 'timeframe') {
+        timeframeBtn.className = 'py-2 text-center rounded-lg transition-all bg-zinc-800 text-white shadow-sm';
+        enddateBtn.className = 'py-2 text-center rounded-lg transition-all text-zinc-400 hover:text-white';
+        timeframePanel.classList.remove('hidden');
+        enddatePanel.classList.add('hidden');
+      } else {
+        enddateBtn.className = 'py-2 text-center rounded-lg transition-all bg-zinc-800 text-white shadow-sm';
+        timeframeBtn.className = 'py-2 text-center rounded-lg transition-all text-zinc-400 hover:text-white';
+        enddatePanel.classList.remove('hidden');
+        timeframePanel.classList.add('hidden');
+      }
+      updateTargetModalStateFromDates();
+    }
+
+    function updateTargetModalStateFromDates() {
+      document.getElementById('start-date-display-str').innerText = formatDateStr(selectedStartDateObj);
+      document.getElementById('end-date-display-str').innerText = formatDateStr(selectedEndDateObj);
+
+      const diffMs = selectedEndDateObj - selectedStartDateObj;
+      let daysVal = Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+
+      if (activeTargetMode === 'timeframe') {
+        daysVal = parseInt(document.getElementById('target-days-input').value) || 30;
+        const calcEnd = new Date(selectedStartDateObj);
+        calcEnd.setDate(calcEnd.getDate() + daysVal);
+        selectedEndDateObj = calcEnd;
+        document.getElementById('end-date-display-str').innerText = formatDateStr(selectedEndDateObj);
+      } else {
+        document.getElementById('target-days-input').value = daysVal;
+      }
+
+      let totalTopics = 0;
+      if (currentSyllabus) {
+        currentSyllabus.forEach(u => totalTopics += u.topics.length);
+      }
+      const topicsPerDay = Math.max(1, Math.ceil(totalTopics / daysVal));
+      document.getElementById('target-rate-badge').innerText = `${topicsPerDay} topics / day`;
+    }
+
+    // Custom Calendar Modal Component Logic
+    function openCustomCalendar(field) {
+      calendarTargetField = field;
+      const initialDate = (field === 'start') ? selectedStartDateObj : selectedEndDateObj;
+      calendarCurrentMonth = initialDate.getMonth();
+      calendarCurrentYear = initialDate.getFullYear();
+
+      renderCustomCalendar();
+      document.getElementById('custom-calendar-popover').classList.add('active');
+    }
+
+    function closeCustomCalendar() {
+      document.getElementById('custom-calendar-popover').classList.remove('active');
+    }
+
+    function renderCustomCalendar() {
+      const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      document.getElementById('cal-month-year-label').innerText = `${monthNames[calendarCurrentMonth]} ${calendarCurrentYear}`;
+
+      const daysGrid = document.getElementById('cal-days-grid');
+      daysGrid.innerHTML = '';
+
+      const firstDay = new Date(calendarCurrentYear, calendarCurrentMonth, 1).getDay();
+      const daysInMonth = new Date(calendarCurrentYear, calendarCurrentMonth + 1, 0).getDate();
+
+      const today = new Date();
+      today.setHours(0,0,0,0);
+
+      const targetDate = (calendarTargetField === 'start') ? selectedStartDateObj : selectedEndDateObj;
+
+      for (let i = 0; i < firstDay; i++) {
+        daysGrid.appendChild(document.createElement('div'));
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateBtn = document.createElement('button');
+        dateBtn.type = 'button';
+        dateBtn.innerText = d;
+        dateBtn.className = 'w-8 h-8 rounded-xl flex items-center justify-center font-mono text-xs transition-all hover:bg-zinc-800 text-zinc-300';
+
+        const thisDate = new Date(calendarCurrentYear, calendarCurrentMonth, d);
+        thisDate.setHours(0,0,0,0);
+
+        const isToday = (thisDate.getTime() === today.getTime());
+        const isSelected = (thisDate.getFullYear() === targetDate.getFullYear() &&
+                            thisDate.getMonth() === targetDate.getMonth() &&
+                            thisDate.getDate() === targetDate.getDate());
+
+        if (isToday) {
+          dateBtn.classList.add('bg-emerald-500', 'text-zinc-950', 'font-bold', 'shadow-[0_0_12px_rgba(34,197,94,0.7)]');
+        }
+        if (isSelected) {
+          dateBtn.classList.add('ring-2', 'ring-white');
+          if (!isToday) dateBtn.classList.add('bg-zinc-800', 'text-white', 'font-bold');
+        }
+
+        dateBtn.onclick = () => {
+          if (calendarTargetField === 'start') {
+            selectedStartDateObj = new Date(calendarCurrentYear, calendarCurrentMonth, d);
+          } else {
+            selectedEndDateObj = new Date(calendarCurrentYear, calendarCurrentMonth, d);
+          }
+          updateTargetModalStateFromDates();
+          renderCustomCalendar();
+        };
+
+        daysGrid.appendChild(dateBtn);
+      }
+    }
+
+    function renderSyllabusDetail() {
+      const appEl = document.getElementById('roadmap-app');
+      appEl.innerHTML = ''; // Clear loading
+      
+      // Determine active / in-progress unit (first unit with uncompleted topics)
+      let activeUnitIndex = -1;
+      for (let ui = 0; ui < currentSyllabus.length; ui++) {
+        const u = currentSyllabus[ui];
+        const hasIncomplete = u.topics.some((t, ti) => localStorage.getItem(currentRoadmapId + '_topic_' + ui + '-' + ti) !== 'done');
+        if (hasIncomplete) {
+          activeUnitIndex = ui;
+          break;
+        }
+      }
+      if (activeUnitIndex === -1 && currentSyllabus.length > 0) {
+        activeUnitIndex = 0;
+      }
+
+      currentSyllabus.forEach((u, ui) => {
+        let topics = '';
+        u.topics.forEach((t, ti) => {
+          const isDone = localStorage.getItem(currentRoadmapId + '_topic_' + ui + '-' + ti) === 'done';
+
+          topics += `
+            <div class="topic flex items-center justify-between group/topic py-1.5 ${isDone ? 'done' : ''}" data-id="${ui}-${ti}">
+              <div class="flex items-center gap-3">
+                <span class="dot flex-shrink-0"></span>
+                <span class="topic-text transition-colors duration-200">${t}</span>
+              </div>
+              <div class="flex items-center gap-2 ml-4 flex-shrink-0 opacity-100 md:opacity-40 md:group-hover/topic:opacity-100 focus-within:opacity-100">
+                <button 
+                  class="copy-btn p-1.5 rounded-lg border border-zinc-800 text-zinc-500 hover:text-white hover:border-zinc-500 hover:bg-zinc-900/40 transition-all" 
+                  title="Copy ChatGPT tutor prompt"
+                  onclick="event.stopPropagation(); copyPrompt(${ui}, ${ti}, this)"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="w-4 h-4" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/>
+                  </svg>
+                </button>
+                <button 
+                  class="chatgpt-btn p-1.5 rounded-lg border border-zinc-800 text-zinc-500 hover:text-[#10a37f] hover:border-[#10a37f] hover:bg-zinc-900/40 transition-all" 
+                  title="Ask ChatGPT about this topic"
+                  onclick="event.stopPropagation(); askChatGPT(${ui}, ${ti})"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24" class="w-4 h-4">
+                    <path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/>
+                  </svg>
+                </button>
+              </div>
+            </div>`;
+        });
+
+        const isActiveUnit = (ui === activeUnitIndex);
+        const currentBadge = isActiveUnit ? `<span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20 inline-flex items-center gap-1.5 mb-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>Current Unit</span>` : '';
+
+        appEl.innerHTML += `
+          <section class="card rounded-3xl p-6 sm:p-8 transition-all duration-300 ${isActiveUnit ? 'active-unit border-2 border-emerald-500/80' : ''}">
+            <!-- Header row (always visible) -->
+            <div class="flex justify-between items-start cursor-pointer select-none group" onclick="toggleUnit(${ui})">
+              <div class="flex-1 pr-6">
+                ${currentBadge}
+                <h2 class="text-2xl sm:text-3xl font-bold text-white transition-colors group-hover:text-zinc-300">${u.title}</h2>
+                <div class="mt-3 sm:mt-4">
+                  <p class="text-xs uppercase tracking-widest text-zinc-500">You Will Build</p>
+                  <p class="mt-1.5 text-zinc-300 font-medium text-xs sm:text-sm leading-relaxed">${u.buildAfter}</p>
+                </div>
+              </div>
+              <div class="p-3 rounded-full border border-zinc-800 text-zinc-400 group-hover:text-white group-hover:border-zinc-700 transition-all duration-300 rotate-icon ${isActiveUnit ? 'rotate-180' : ''}" id="chevron-${ui}">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Collapsible drawer -->
+            <div class="expand-drawer ${isActiveUnit ? 'active' : ''}" id="drawer-${ui}">
+              <div class="grid lg:grid-cols-[1.35fr_0.65fr] gap-8 lg:gap-10 mt-8 pt-8 border-t border-zinc-900">
+                <div>
+                  <div class="flex justify-between items-center mb-5">
+                    <p class="text-xs uppercase tracking-widest text-zinc-500">Topics Checklist</p>
+                    <button class="note-btn text-xs hover:bg-white hover:text-black transition-colors" onclick="event.stopPropagation(); openNotes(${ui})">Notes</button>
+                  </div>
+                  ${topics}
+                </div>
+
+                <div class="border-t lg:border-t-0 border-zinc-900 pt-8 lg:pt-0 border-l-0 lg:border-l lg:border-zinc-800 lg:pl-6">
+                  <p class="text-xs uppercase tracking-widest text-zinc-500">Learn From</p>
+                  <p class="mt-2 text-zinc-300">${u.learnFrom}</p>
+
+                  <p class="text-xs uppercase tracking-widest text-zinc-500 mt-6">AI Tip</p>
+                  <p class="mt-2 text-zinc-400 leading-relaxed">${u.aiTip}</p>
+                </div>
+              </div>
+            </div>
+          </section>`;
+      });
+
+      // Bind topic click events
+      document.querySelectorAll('#roadmap-app .topic').forEach(el => {
+        const id = el.dataset.id;
+        if (localStorage.getItem(currentRoadmapId + '_topic_' + id) === 'done') {
+          el.classList.add('done');
+        }
+
+        el.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const isNowDone = !el.classList.contains('done');
+
+          if (isNowDone) {
+            el.classList.add('done');
+            localStorage.setItem(currentRoadmapId + '_topic_' + id, 'done');
+            // Track this as done today
+            const todayKey = `${currentRoadmapId}_today_${getTodayStr()}`;
+            const todaySet = JSON.parse(localStorage.getItem(todayKey) || '[]');
+            if (!todaySet.includes(id)) {
+              todaySet.push(id);
+              localStorage.setItem(todayKey, JSON.stringify(todaySet));
+            }
+          } else {
+            el.classList.remove('done');
+            localStorage.removeItem(currentRoadmapId + '_topic_' + id);
+            // Remove from today's done set
+            const todayKey = `${currentRoadmapId}_today_${getTodayStr()}`;
+            const todaySet = JSON.parse(localStorage.getItem(todayKey) || '[]');
+            const filtered = todaySet.filter(x => x !== id);
+            localStorage.setItem(todayKey, JSON.stringify(filtered));
+          }
+
+          updateRoadmapProgress();
+          await syncProgressWithDatabase(currentRoadmapId, id, isNowDone);
+        });
+      });
+
+      updateRoadmapProgress();
+    }
+
+    function getPromptText(ui, ti) {
+      const unit = currentSyllabus[ui];
+      const unitName = unit.title;
+      const unitTopicsList = unit.topics.map(t => `- ${t}`).join('\n');
+      const topic = unit.topics[ti];
+      
+      const template = localStorage.getItem(currentRoadmapId + '_custom_prompt') || DEFAULT_PROMPT_TEMPLATE;
+      
+      return template
+        .replace(/{{UNIT_NAME}}/g, unitName)
+        .replace(/{{UNIT_TOPICS}}/g, unitTopicsList)
+        .replace(/{{TOPIC}}/g, topic);
+    }
+
+    function askChatGPT(ui, ti) {
+      if (!checkGuideWarning({ type: 'chatgpt', ui, ti })) {
+        return;
+      }
+      const prompt = getPromptText(ui, ti);
+      const url = `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`;
+      window.open(url, '_blank');
+    }
+
+    function copyPrompt(ui, ti, buttonElement) {
+      if (!checkGuideWarning({ type: 'copy', ui, ti, el: buttonElement })) {
+        return;
+      }
+      const prompt = getPromptText(ui, ti);
+      navigator.clipboard.writeText(prompt).then(() => {
+        // Show success checkmark
+        const originalContent = buttonElement.innerHTML;
+        buttonElement.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#22c55e" viewBox="0 0 16 16" class="w-4 h-4">
+            <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/>
+          </svg>
+        `;
+        buttonElement.classList.add('text-[#22c55e]', 'border-[#22c55e]');
+        buttonElement.classList.remove('text-zinc-500', 'border-zinc-800');
+        
+        setTimeout(() => {
+          buttonElement.innerHTML = originalContent;
+          buttonElement.classList.remove('text-[#22c55e]', 'border-[#22c55e]');
+          buttonElement.classList.add('text-zinc-500', 'border-zinc-800');
+        }, 1500);
+
+        // Show premium toast notification
+        showToast(prompt);
+      }).catch(err => {
+        console.error("Failed to copy prompt:", err);
+      });
+    }
+
+    function showToast(prompt) {
+      const container = document.getElementById('notification-container');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      toast.className = 'notification-card relative pointer-events-auto';
+      
+      const chatgptUrl = `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`;
+      const geminiUrl = `https://gemini.google.com/?q=${encodeURIComponent(prompt)}`;
+      const claudeUrl = 'https://claude.ai/';
+
+      toast.innerHTML = `
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-5 h-5 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-3 h-3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-white leading-none">Prompt Copied!</p>
+              <p class="text-[10px] text-zinc-400 mt-1 leading-tight truncate">Select AI to paste and start learning:</p>
+            </div>
+          </div>
+          <button class="toast-close-btn text-zinc-400 hover:text-white transition-colors p-1.5 hover:bg-zinc-800 rounded-lg shrink-0" title="Close popup">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        
+        <div class="grid grid-cols-3 gap-2 mt-3">
+          <!-- ChatGPT -->
+          <a href="${chatgptUrl}" target="_blank" class="flex flex-col items-center justify-center py-2 px-1.5 rounded-xl bg-zinc-900/80 border border-zinc-800 hover:border-[#10a37f]/50 hover:bg-[#10a37f]/10 text-zinc-300 hover:text-[#10a37f] transition-all duration-300 group">
+            <div class="text-zinc-400 group-hover:text-[#10a37f] transition-colors duration-300 w-5 h-5 flex items-center justify-center">
+              <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 fill-current"><title>OpenAI</title><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>
+            </div>
+            <span class="text-[10px] font-bold mt-1 text-zinc-300 group-hover:text-[#10a37f]">ChatGPT</span>
+          </a>
+          
+          <!-- Claude -->
+          <a href="${claudeUrl}" target="_blank" class="flex flex-col items-center justify-center py-2 px-1.5 rounded-xl bg-zinc-900/80 border border-zinc-800 hover:border-[#cc785c]/50 hover:bg-[#cc785c]/10 text-zinc-300 hover:text-[#cc785c] transition-all duration-300 group">
+            <div class="text-zinc-400 group-hover:text-[#cc785c] transition-colors duration-300 w-5 h-5 flex items-center justify-center">
+              <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 fill-current"><title>Claude</title><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.072.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>
+            </div>
+            <span class="text-[10px] font-bold mt-1 text-zinc-300 group-hover:text-[#cc785c]">Claude</span>
+          </a>
+          
+          <!-- Gemini -->
+          <a href="${geminiUrl}" target="_blank" class="flex flex-col items-center justify-center py-2 px-1.5 rounded-xl bg-zinc-900/80 border border-zinc-800 hover:border-[#4b96ff]/50 hover:bg-[#4b96ff]/10 text-zinc-300 hover:text-[#4b96ff] transition-all duration-300 group">
+            <div class="text-zinc-400 group-hover:text-[#4b96ff] transition-colors duration-300 w-5 h-5 flex items-center justify-center">
+              <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 fill-current"><title>Google Gemini</title><path d="M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"/></svg>
+            </div>
+            <span class="text-[10px] font-bold mt-1 text-zinc-300 group-hover:text-[#4b96ff]">Gemini</span>
+          </a>
+        </div>
+        
+        <div class="toast-timer-bar"></div>
+      `;
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('show');
+      }, 10);
+
+      const dismiss = () => {
+        toast.classList.remove('show');
+        toast.classList.add('hide');
+        setTimeout(() => {
+          toast.remove();
+        }, 400);
+      };
+
+      toast.querySelector('.toast-close-btn').addEventListener('click', dismiss);
+
+      const timeoutId = setTimeout(dismiss, 5000);
+
+      toast.querySelectorAll('a').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setTimeout(dismiss, 200);
+        });
+      });
+    }
+
+    function toggleUnit(i) {
+      const drawer = document.getElementById(`drawer-${i}`);
+      const chevron = document.getElementById(`chevron-${i}`);
+      
+      if (drawer.classList.contains('active')) {
+        drawer.classList.remove('active');
+        chevron.classList.remove('rotate-180');
+      } else {
+        drawer.classList.add('active');
+        chevron.classList.add('rotate-180');
+      }
+    }
+
+    function updateRoadmapProgress() {
+      const total = document.querySelectorAll('#roadmap-app .topic').length;
+      const done = document.querySelectorAll('#roadmap-app .done').length;
+      const p = total > 0 ? Math.round(done / total * 100) : 0;
+      document.getElementById('roadmap-progressBar').style.width = p + '%';
+      document.getElementById('roadmap-progressText').innerText = p + '%';
+      updateTodayGoalWidget();
+    }
+
+    function toLocalISOString(d) {
+      if (!d || isNaN(d.getTime())) d = new Date();
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    // ---- Today's Goal Helpers ----
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function getTodayDoneCount() {
+      if (!currentRoadmapId) return 0;
+      const todayKey = `${currentRoadmapId}_today_${getTodayStr()}`;
+      const todaySet = JSON.parse(localStorage.getItem(todayKey) || '[]');
+      return todaySet.length;
+    }
+
+    function getDailyQuota() {
+      if (!currentRoadmapId || !currentSyllabus) return 0;
+      const targetConfig = getDailyTarget(currentRoadmapId);
+      if (!targetConfig || !targetConfig.days) return 0;
+      let total = 0;
+      currentSyllabus.forEach(u => { total += u.topics.length; });
+      return Math.max(1, Math.ceil(total / Math.max(1, targetConfig.days)));
+    }
+
+    function updateTodayGoalWidget() {
+      const widget = document.getElementById('today-goal-widget');
+      if (!widget) return;
+
+      const targetConfig = getDailyTarget(currentRoadmapId);
+      if (!targetConfig || !targetConfig.days) {
+        widget.classList.add('hidden');
+        return;
+      }
+
+      const quota     = getDailyQuota();
+      const doneToday = getTodayDoneCount();
+      const remaining = Math.max(0, quota - doneToday);
+
+      const gaugeArc = document.getElementById('today-goal-gauge-arc');
+      const valEl    = document.getElementById('today-goal-gauge-val');
+      const subEl    = document.getElementById('today-goal-gauge-sub');
+
+      // Arc: 157.08 = full half-circle circumference
+      const fraction  = quota > 0 ? Math.min(1, doneToday / quota) : 0;
+      const arcOffset = (157.08 * (1 - fraction)).toFixed(2);
+
+      widget.classList.remove('hidden');
+      if (gaugeArc) gaugeArc.style.strokeDashoffset = arcOffset;
+
+      if (valEl && subEl) {
+        if (remaining === 0) {
+          valEl.innerText = '🎉';
+          valEl.className = 'text-xl font-extrabold text-emerald-400 font-mono leading-none';
+          subEl.innerText = 'done!';
+          // Fire confetti only once per day
+          const confettiKey = `${currentRoadmapId}_confetti_${getTodayStr()}`;
+          if (!localStorage.getItem(confettiKey)) {
+            localStorage.setItem(confettiKey, '1');
+            fireGoalConfetti();
+          }
+        } else {
+          valEl.innerText = remaining;
+          valEl.className = 'text-2xl font-extrabold text-white font-mono leading-none';
+          subEl.innerText = 'remaining';
+        }
+      }
+    }
+
+    function fireGoalConfetti() {
+      // Vibrate phone if supported (100ms pulse, 50ms pause, 100ms pulse)
+      if (typeof navigator !== 'undefined' && navigator.vibrate) {
+        try { navigator.vibrate([100, 50, 100]); } catch(e) {}
+      }
+
+      if (typeof confetti === 'undefined') return;
+
+      const colors = ['#10b981', '#ffffff', '#34d399'];
+      
+      // Light, subtle confetti burst
+      confetti({
+        particleCount: 30,
+        spread: 50,
+        origin: { y: 0.75 },
+        colors: colors,
+        disableForReducedMotion: true
+      });
+    }
+
+    // Modal behavior for Notes
+    const notesModal = document.getElementById('notes-modal');
+    
+    function openNotes(i) {
+      currentUnit = i;
+      document.getElementById('notes-modalTitle').innerText = currentSyllabus[i].title;
+      document.getElementById('notes-noteArea').value = localStorage.getItem(currentRoadmapId + '_note_' + i) || '';
+      notesModal.classList.add('active');
+    }
+
+    function closeNotes() {
+      if (currentUnit !== null && currentRoadmapId) {
+        localStorage.setItem(currentRoadmapId + '_note_' + currentUnit, document.getElementById('notes-noteArea').value);
+      }
+      notesModal.classList.remove('active');
+      currentUnit = null;
+    }
+
+    document.getElementById('close-notes-btn').addEventListener('click', closeNotes);
+    
+    document.getElementById('notes-noteArea').addEventListener('input', e => {
+      if (currentUnit !== null && currentRoadmapId) {
+        localStorage.setItem(currentRoadmapId + '_note_' + currentUnit, e.target.value);
+      }
+    });
+
+    notesModal.addEventListener('click', (e) => {
+      if (e.target === notesModal) closeNotes();
+    });
+
+    // Modal behavior for Prompt Editor
+    const promptEditorModal = document.getElementById('prompt-editor-modal');
+    const promptEditorTextarea = document.getElementById('prompt-editor-textarea');
+    const promptEditorSubtitle = document.getElementById('prompt-editor-subtitle');
+
+    async function openPromptEditor() {
+      if (!currentRoadmapId) return;
+      const roadmap = getAllRoadmaps().find(rm => rm.id === currentRoadmapId);
+      const title = roadmap ? roadmap.title : '';
+      promptEditorSubtitle.innerText = `Roadmap: ${title}`;
+      
+      let template = localStorage.getItem(currentRoadmapId + '_custom_prompt');
+
+      if (!template) {
+        try {
+          const res = await fetch(`https://notionbay-e5aa5-default-rtdb.firebaseio.com/prompt_templates/${currentRoadmapId}.json`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.template) {
+              template = data.template;
+              localStorage.setItem(currentRoadmapId + '_custom_prompt', template);
+            }
+          }
+        } catch (e) {
+          console.warn("Firebase prompt template fetch note", e);
+        }
+      }
+
+      if (!template) {
+        template = DEFAULT_PROMPT_TEMPLATE;
+      }
+
+      promptEditorTextarea.value = template;
+      promptEditorModal.classList.add('active');
+    }
+
+    function closePromptEditor() {
+      promptEditorModal.classList.remove('active');
+    }
+
+    async function savePromptTemplate() {
+      if (!currentRoadmapId) return;
+      const val = promptEditorTextarea.value.trim();
+      if (!val) {
+        alert("Prompt template cannot be empty.");
+        return;
+      }
+      
+      // Save locally
+      localStorage.setItem(currentRoadmapId + '_custom_prompt', val);
+
+      showSaveSuccessToast("Saving template to Firebase database...");
+
+      // Save to Firebase Realtime Database
+      try {
+        const url = `https://notionbay-e5aa5-default-rtdb.firebaseio.com/prompt_templates/${currentRoadmapId}.json`;
+        await fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            roadmapId: currentRoadmapId,
+            template: val,
+            updatedAt: new Date().toISOString()
+          })
+        });
+      } catch (e) {
+        console.warn("RTDB prompt save error:", e);
+      }
+
+      // Also save to Cloud Firestore if active
+      if (window.firebaseDb) {
+        try {
+          const docRef = window.FirebaseSDK.doc(window.firebaseDb, "prompt_templates", currentRoadmapId);
+          await window.FirebaseSDK.setDoc(docRef, {
+            roadmapId: currentRoadmapId,
+            template: val,
+            updatedAt: new Date().toISOString()
+          });
+        } catch(e) {}
+      }
+
+      closePromptEditor();
+      showSaveSuccessToast("AI Tutor prompt saved to Firebase Database!");
+    }
+
+    async function resetPromptTemplate() {
+      if (!currentRoadmapId) return;
+      if (confirm("Are you sure you want to reset the prompt template to default?\n\nThis will remove your custom prompt from the Firebase database.")) {
+        localStorage.removeItem(currentRoadmapId + '_custom_prompt');
+
+        try {
+          const url = `https://notionbay-e5aa5-default-rtdb.firebaseio.com/prompt_templates/${currentRoadmapId}.json`;
+          await fetch(url, { method: 'DELETE' });
+        } catch(e) {}
+
+        if (window.firebaseDb) {
+          try {
+            const docRef = window.FirebaseSDK.doc(window.firebaseDb, "prompt_templates", currentRoadmapId);
+            await window.FirebaseSDK.deleteDoc(docRef);
+          } catch(e) {}
+        }
+
+        promptEditorTextarea.value = DEFAULT_PROMPT_TEMPLATE;
+        closePromptEditor();
+        showSaveSuccessToast("Prompt reset to default template.");
+      }
+    }
+
+    function showSaveSuccessToast(message = "Custom prompt saved successfully!") {
+      const container = document.getElementById('notification-container');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      toast.className = 'notification-card relative pointer-events-auto';
+      toast.innerHTML = `
+        <div class="flex items-center gap-2.5">
+          <div class="w-5 h-5 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-3 h-3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-white leading-none">${message}</p>
+          </div>
+        </div>
+        <div class="toast-timer-bar"></div>
+      `;
+      container.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.classList.add('show');
+      }, 10);
+
+      const dismiss = () => {
+        toast.classList.remove('show');
+        toast.classList.add('hide');
+        setTimeout(() => {
+          toast.remove();
+        }, 400);
+      };
+
+      setTimeout(dismiss, 3000);
+    }
+
+    document.getElementById('customize-prompt-btn').addEventListener('click', openPromptEditor);
+    document.getElementById('close-prompt-editor-btn').addEventListener('click', closePromptEditor);
+    document.getElementById('cancel-prompt-btn').addEventListener('click', closePromptEditor);
+    document.getElementById('save-prompt-btn').addEventListener('click', savePromptTemplate);
+    document.getElementById('reset-prompt-btn').addEventListener('click', resetPromptTemplate);
+    
+    promptEditorModal.addEventListener('click', (e) => {
+      if (e.target === promptEditorModal) closePromptEditor();
+    });
+
+    // Daily Target Modal event bindings
+    const dailyTargetModal = document.getElementById('daily-target-modal');
+    const customCalendarPopover = document.getElementById('custom-calendar-popover');
+
+    document.getElementById('open-daily-target-btn').addEventListener('click', openDailyTargetModal);
+    document.getElementById('close-target-modal-btn').addEventListener('click', closeDailyTargetModal);
+    document.getElementById('cancel-target-btn').addEventListener('click', closeDailyTargetModal);
+    
+    document.getElementById('target-start-date-trigger').addEventListener('click', () => openCustomCalendar('start'));
+    document.getElementById('target-end-date-trigger').addEventListener('click', () => openCustomCalendar('end'));
+
+    document.getElementById('set-start-today-btn').addEventListener('click', () => {
+      selectedStartDateObj = new Date();
+      selectedStartDateObj.setHours(0,0,0,0);
+      updateTargetModalStateFromDates();
+    });
+
+    document.getElementById('mode-timeframe-btn').addEventListener('click', () => setTargetMode('timeframe'));
+    document.getElementById('mode-enddate-btn').addEventListener('click', () => setTargetMode('enddate'));
+    document.getElementById('target-days-input').addEventListener('input', updateTargetModalStateFromDates);
+
+    // Custom Calendar events
+    document.getElementById('cal-prev-month-btn').addEventListener('click', () => {
+      calendarCurrentMonth--;
+      if (calendarCurrentMonth < 0) {
+        calendarCurrentMonth = 11;
+        calendarCurrentYear--;
+      }
+      renderCustomCalendar();
+    });
+
+    document.getElementById('cal-next-month-btn').addEventListener('click', () => {
+      calendarCurrentMonth++;
+      if (calendarCurrentMonth > 11) {
+        calendarCurrentMonth = 0;
+        calendarCurrentYear++;
+      }
+      renderCustomCalendar();
+    });
+
+    document.getElementById('cal-select-today-btn').addEventListener('click', () => {
+      const today = new Date();
+      today.setHours(0,0,0,0);
+      if (calendarTargetField === 'start') {
+        selectedStartDateObj = today;
+      } else {
+        selectedEndDateObj = today;
+      }
+      updateTargetModalStateFromDates();
+      closeCustomCalendar();
+    });
+
+    document.getElementById('cal-close-btn').addEventListener('click', closeCustomCalendar);
+
+    customCalendarPopover.addEventListener('click', (e) => {
+      if (e.target === customCalendarPopover) closeCustomCalendar();
+    });
+
+    document.getElementById('save-target-btn').addEventListener('click', async () => {
+      if (!currentRoadmapId) return;
+      const startDate = toLocalISOString(selectedStartDateObj);
+      const endDate = toLocalISOString(selectedEndDateObj);
+      const days = parseInt(document.getElementById('target-days-input').value) || 30;
+
+      const targetConfig = { startDate, endDate, days, updatedAt: new Date().toISOString() };
+      await saveDailyTarget(currentRoadmapId, targetConfig);
+      closeDailyTargetModal();
+      showSaveSuccessToast("Daily Target schedule applied!");
+      renderSyllabusDetail();
+    });
+
+    document.getElementById('clear-target-btn').addEventListener('click', async () => {
+      if (!currentRoadmapId) return;
+      await saveDailyTarget(currentRoadmapId, null);
+      closeDailyTargetModal();
+      showSaveSuccessToast("Daily target cleared.");
+      renderSyllabusDetail();
+    });
+
+    dailyTargetModal.addEventListener('click', (e) => {
+      if (e.target === dailyTargetModal) closeDailyTargetModal();
+    });
+
+    // Modal behavior for Settings & Backups
+    const settingsModal = document.getElementById('settings-modal');
+
+    function openSettingsModal() {
+      settingsModal.classList.add('active');
+      renderVisibilityControls();
+      const savedConfig = localStorage.getItem('firebase_config');
+      if (savedConfig) {
+        try {
+          const config = JSON.parse(savedConfig);
+          if (config.projectId) document.getElementById('firebase-project-id').value = config.projectId;
+          if (config.apiKey && config.apiKey !== "AIzaSy_Placeholder_Key") document.getElementById('firebase-api-key').value = config.apiKey;
+          document.getElementById('firebase-status-msg').innerText = `Connected: ${config.projectId}`;
+          document.getElementById('firebase-status-msg').className = "text-[11px] text-emerald-400 font-mono";
+        } catch(e){}
+      }
+    }
+
+    function closeSettingsModal() {
+      settingsModal.classList.remove('active');
+    }
+
+    function saveFirebaseConfig() {
+      const projId = document.getElementById('firebase-project-id').value.trim();
+      const apiKey = document.getElementById('firebase-api-key').value.trim();
+      const statusEl = document.getElementById('firebase-status-msg');
+      
+      if (!projId) {
+        statusEl.innerText = "Please enter a valid Firebase Project ID.";
+        statusEl.className = "text-[11px] text-red-400 font-mono";
+        return;
+      }
+      
+      const config = {
+        projectId: projId,
+        apiKey: apiKey || "AIzaSy_Placeholder_Key",
+        authDomain: `${projId}.firebaseapp.com`,
+        storageBucket: `${projId}.appspot.com`
+      };
+      
+      localStorage.setItem('firebase_config', JSON.stringify(config));
+      if (window.initFirebaseDB) {
+        window.initFirebaseDB();
+      }
+      
+      statusEl.innerText = `Connected to Firebase Project: ${projId}`;
+      statusEl.className = "text-[11px] text-emerald-400 font-mono";
+      showSaveSuccessToast("Firebase config saved successfully!");
+    }
+
+    async function seedFirebaseDatabase() {
+      const statusEl = document.getElementById('firebase-status-msg');
+      
+      let projId = document.getElementById('firebase-project-id').value.trim();
+      if (!projId) {
+        const saved = localStorage.getItem('firebase_config');
+        if (saved) {
+          try { projId = JSON.parse(saved).projectId; } catch(e){}
+        }
+      }
+      
+      if (!projId) {
+        statusEl.innerText = "Please enter and save your Firebase Project ID first.";
+        statusEl.className = "text-[11px] text-red-400 font-mono";
+        return;
+      }
+
+      if (!window.firebaseDb) {
+        saveFirebaseConfig();
+      }
+
+      if (!window.firebaseDb) {
+        statusEl.innerText = "Error: Could not initialize Firebase DB. Check credentials.";
+        statusEl.className = "text-[11px] text-red-400 font-mono";
+        return;
+      }
+
+      statusEl.innerText = "Uploading Phase 0, Phase 1, Phase 2 to Firestore...";
+      statusEl.className = "text-[11px] text-yellow-400 font-mono animate-pulse";
+
+      const targets = [
+        { id: 'ai', title: 'Phase 0: The Effective AI User', description: 'Learn prompt engineering, AI developer workflows, local model hosting, APIs, RAG, and autonomous agent orchestration.', order: 0, file: 'ai.json' },
+        { id: 'ai2', title: 'Phase 1: The Core of AI', description: 'Master mathematical foundations, statistical computing, supervised/unsupervised ML algorithms, deep learning architecture (CNNs, LSTMs, Transformers), and PyTorch.', order: 1, file: 'ai2.json' },
+        { id: 'ai3', title: 'Phase 2: Advanced Technical Depth', description: 'Master advanced transformer variants, LLM pretraining, custom tokenizers, advanced RAG (graph RAG, corrective RAG), fine-tuning (LoRA, QLoRA, DPO), LLM serving, and multimodal vision/speech models.', order: 2, file: 'ai3.json' },
+        { id: 'agency', title: 'Phase 3: Placement Ready Portfolio', description: 'Master GSAP, Lenis, Framer Motion, Three.js, React Three Fiber, GLSL Shaders, and production-level animations.', order: 3, file: 'agency.json' }
+      ];
+
+      try {
+        let uploaded = 0;
+        for (const item of targets) {
+          const res = await fetch(item.file);
+          if (!res.ok) continue;
+          const units = await res.json();
+
+          const docRef = window.FirebaseSDK.doc(window.firebaseDb, "roadmaps", item.id);
+          await window.FirebaseSDK.setDoc(docRef, {
+            id: item.id,
+            title: item.title,
+            description: item.description,
+            order: item.order,
+            units: units,
+            updatedAt: new Date().toISOString()
+          });
+          uploaded++;
+        }
+
+        statusEl.innerText = `Success! Seeded ${uploaded} phases to Cloud Firestore.`;
+        statusEl.className = "text-[11px] text-emerald-400 font-mono";
+        showSaveSuccessToast("Phase 0, Phase 1, Phase 2 uploaded to Firebase!");
+        initDashboard();
+      } catch (err) {
+        console.error("Firebase Seeding Error:", err);
+        statusEl.innerText = `Seeding failed: ${err.message}`;
+        statusEl.className = "text-[11px] text-red-400 font-mono";
+      }
+    }
+
+    document.getElementById('open-settings-btn').addEventListener('click', openSettingsModal);
+    document.getElementById('close-settings-modal-btn').addEventListener('click', closeSettingsModal);
+    document.getElementById('save-firebase-config-btn').addEventListener('click', saveFirebaseConfig);
+    document.getElementById('seed-firebase-db-btn').addEventListener('click', seedFirebaseDatabase);
+    
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) closeSettingsModal();
+    });
+
+    // Event listeners for Add Roadmap Wizard
+    document.getElementById('open-add-roadmap-btn').addEventListener('click', openAddModal);
+    document.getElementById('close-modal-btn').addEventListener('click', closeAddModal);
+    document.getElementById('close-modal-confirm').addEventListener('click', closeAddModal);
+    document.getElementById('add-next-btn').addEventListener('click', goToAddStep2);
+    document.getElementById('add-back-btn').addEventListener('click', goToAddStep1);
+    document.getElementById('add-back-footer-btn').addEventListener('click', goToAddStep1);
+    document.getElementById('copy-example-btn').addEventListener('click', (e) => copyExampleJson(e.currentTarget));
+    document.getElementById('submit-roadmap-btn').addEventListener('click', submitNewRoadmap);
+
+    // Run router on load and hash change
+    window.addEventListener('hashchange', route);
+    window.addEventListener('DOMContentLoaded', route);
+  </script>
+
+  <!-- ---- Push Notification Scheduling ---- -->
+  <script>
+    // Ask for notification permission + schedule daily reminders
+    async function requestAndScheduleNotifications() {
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
+      if (Notification.permission === 'denied') return;
+
+      let permission = Notification.permission;
+      if (permission === 'default') {
+        permission = await Notification.requestPermission();
+      }
+      if (permission !== 'granted') return;
+
+      scheduleNotificationsForToday();
+    }
+
+    function scheduleNotificationsForToday() {
+      const reg = navigator._swReg;
+      if (!reg) return;
+
+      // Find current active unit name
+      let unitName = 'your learning goal';
+      try {
+        if (currentSyllabus && currentSyllabus.length > 0) {
+          const lastRoadmapId = currentRoadmapId;
+          if (lastRoadmapId) {
+            for (let ui = 0; ui < currentSyllabus.length; ui++) {
+              const allDone = currentSyllabus[ui].topics.every((_, ti) =>
+                localStorage.getItem(`${lastRoadmapId}_topic_${ui}-${ti}`) === 'done'
+              );
+              if (!allDone) { unitName = currentSyllabus[ui].title; break; }
+            }
+          }
+        }
+      } catch(e) {}
+
+      const now = new Date();
+      const times = [];
+
+      // Helper: get today's time in ms for a given hour:minute
+      function todayAt(h, m) {
+        const d = new Date();
+        d.setHours(h, m, 0, 0);
+        return d.getTime();
+      }
+
+      // 8:30 AM
+      if (now < new Date().setHours(8, 30, 0, 0)) times.push(todayAt(8, 30));
+
+      // 2 random times between 11 AM and 6:30 PM
+      const daySlots = [
+        [11, 0], [12, 30], [14, 0], [15, 30], [17, 0], [18, 30]
+      ];
+      const shuffled = daySlots.sort(() => Math.random() - 0.5).slice(0, 2);
+      shuffled.forEach(([h, m]) => {
+        const t = todayAt(h, m);
+        if (t > Date.now()) times.push(t);
+      });
+
+      // 9:00 PM
+      if (now < new Date().setHours(21, 0, 0, 0)) times.push(todayAt(21, 0));
+
+      if (times.length === 0) return;
+
+      reg.active.postMessage({
+        type: 'SCHEDULE_NOTIFICATIONS',
+        times,
+        unitName
+      });
+    }
+
+    // Run after SW is ready
+    window.addEventListener('load', () => {
+      if (!('serviceWorker' in navigator)) return;
+      navigator.serviceWorker.ready.then((reg) => {
+        navigator._swReg = reg;
+        // Delay so currentSyllabus may be loaded
+        setTimeout(requestAndScheduleNotifications, 2500);
+      });
+    });
+  </script>
+
+  <!-- PWA Bottom Sheet Install Banner -->
+
+  <div id="pwa-install-banner" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 bg-zinc-950/95 backdrop-blur-xl border border-zinc-800 rounded-3xl p-4 sm:p-5 shadow-[0_10px_40px_rgba(0,0,0,0.8)] transition-all duration-500 transform translate-y-32 opacity-0 pointer-events-none">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0 p-1.5 shadow-md">
+        <img src="icon-192.png" alt="DevNotion" class="w-full h-full object-contain rounded-xl" />
+      </div>
+      <div>
+        <h4 class="text-sm font-bold text-white tracking-tight">Install DevNotion</h4>
+        <p class="text-xs text-zinc-400 mt-0.5 leading-snug">Install app on your device for fast access & offline tracking.</p>
+      </div>
+    </div>
+
+    <!-- 2 Buttons: Install & No Thanks -->
+    <div class="mt-4 flex items-center gap-2.5">
+      <button id="pwa-banner-install-btn" class="flex-1 py-2.5 px-4 rounded-xl font-bold text-xs bg-emerald-500 hover:bg-emerald-400 text-black transition-all shadow-md flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+        </svg>
+        Install
+      </button>
+      <button id="pwa-banner-dismiss-btn" class="flex-1 py-2.5 px-4 rounded-xl font-medium text-xs bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800 transition-all whitespace-nowrap">
+        No Thanks
+      </button>
+    </div>
+
+    <!-- iOS tip if Safari -->
+    <div id="pwa-ios-tip" class="hidden mt-3 text-[11px] text-zinc-400 bg-zinc-900/90 p-2.5 rounded-xl border border-zinc-800">
+      💡 <strong>iPhone Safari:</strong> Tap <span class="text-white font-bold">Share</span> → <span class="text-emerald-400 font-bold">'Add to Home Screen'</span>.
+    </div>
+  </div>
+
+  <script>
+    // PWA Bottom Banner Logic
+    let deferredInstallPrompt = null;
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    function showPwaBanner() {
+      const banner = document.getElementById('pwa-install-banner');
+      if (!banner || isStandalone) return;
+
+      const dismissed = localStorage.getItem('pwa_install_dismissed');
+      if (dismissed && (Date.now() - parseInt(dismissed)) < 24 * 60 * 60 * 1000) {
+        return;
+      }
+
+      banner.classList.remove('translate-y-32', 'opacity-0', 'pointer-events-none');
+      banner.classList.add('translate-y-0', 'opacity-100');
+    }
+
+    function hidePwaBanner() {
+      const banner = document.getElementById('pwa-install-banner');
+      if (!banner) return;
+      banner.classList.remove('translate-y-0', 'opacity-100');
+      banner.classList.add('translate-y-32', 'opacity-0', 'pointer-events-none');
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      showPwaBanner();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const installBtn = document.getElementById('pwa-banner-install-btn');
+      const dismissBtn = document.getElementById('pwa-banner-dismiss-btn');
+      const iosTip = document.getElementById('pwa-ios-tip');
+
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+      if (isIOS && !isStandalone) {
+        if (iosTip) iosTip.classList.remove('hidden');
+      }
+
+      // Automatically show banner from bottom at startup if app is not installed
+      if (!isStandalone) {
+        setTimeout(showPwaBanner, 1000);
+      }
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            hidePwaBanner();
+          } else if (isIOS) {
+            alert("To install on iPhone: Tap Safari's Share button -> Add to Home Screen.");
+          } else {
+            alert("To install: Tap your browser's menu button (3 dots) -> select 'Install App' or 'Add to Home Screen'.");
+            hidePwaBanner();
+          }
+        });
+      }
+
+      if (dismissBtn) {
+        dismissBtn.addEventListener('click', () => {
+          localStorage.setItem('pwa_install_dismissed', Date.now().toString());
+          hidePwaBanner();
+        });
+      }
+    });
+  </script>
+</body>
+</html>
